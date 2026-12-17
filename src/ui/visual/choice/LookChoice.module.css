@@ -1,0 +1,211 @@
+.root {
+  --c-ink: #fff;
+  --c-ink-2: rgba(255, 255, 255, 0.62);
+  --c-tray: rgba(255, 255, 255, 0.08);
+  --c-lens: rgba(255, 255, 255, 0.18);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  color: var(--c-ink);
+  background: rgba(4, 5, 8, 0.5);
+  animation: fade var(--n-t-page) var(--n-ease-out) both;
+}
+
+.root[data-tone="light"] {
+  --c-ink: #0b0c10;
+  --c-ink-2: rgba(11, 12, 16, 0.6);
+  --c-tray: rgba(11, 12, 16, 0.06);
+  --c-lens: #fff;
+}
+
+.scene,
+.karaoke {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--n-t-page) var(--n-ease-out);
+}
+
+.stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.root:not([data-view="scene"]) .scene,
+.root:not([data-view="karaoke"]) .karaoke {
+  opacity: 0;
+}
+
+.karaoke {
+  top: 62px;
+  left: var(--k-lyrics, 50%);
+  width: var(--k-lines, 40%);
+}
+
+.line {
+  position: absolute;
+  top: 42%;
+  left: 0;
+  right: 0;
+  font-family: var(--n-font-lyrics, var(--n-font));
+  font-size: calc(32px * var(--n-lyrics-scale, 1));
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.35);
+  opacity: calc(1 - min(1, max(0, (var(--d) * var(--d) - 1))));
+  transform: translateY(calc(-50% + var(--d) * 1.5em));
+  transition:
+    transform var(--n-t-page) var(--n-ease-out),
+    opacity var(--n-t-page) var(--n-ease-out),
+    color var(--n-t-page) var(--n-ease-out);
+}
+
+.line[data-active] {
+  color: #fff;
+}
+
+.bar {
+  position: absolute;
+  right: 24px;
+  bottom: clamp(24px, 6vh, 48px);
+  left: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  animation: rise var(--n-t-entrance) var(--n-ease-out) 120ms both;
+}
+
+.ask {
+  margin: 0;
+  color: var(--c-ink-2);
+  font: var(--n-type-body);
+  text-wrap: balance;
+  transition: color var(--n-t-page) var(--n-ease-out);
+}
+
+.ask b {
+  color: var(--c-ink);
+  font-weight: 600;
+  transition: color var(--n-t-page) var(--n-ease-out);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.tray {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--c-tray);
+  transition: background-color var(--n-t-page) var(--n-ease-out);
+}
+
+.tray .item {
+  --n-lens: var(--c-lens);
+  position: relative;
+  display: block;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: none;
+  color: var(--c-ink-2);
+  font: 600 14px/36px var(--n-font);
+  transition: color var(--n-t-quick) var(--n-ease-out);
+}
+
+.tray .item:hover,
+.tray .item[aria-checked="true"] {
+  background: none;
+  color: var(--c-ink);
+}
+
+.tray .item:active,
+.controls .use:active {
+  transform: none;
+}
+
+.controls .use {
+  display: block;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--n-accent);
+  color: #04182c;
+  font: 600 14px/44px var(--n-font);
+  transition:
+    opacity var(--n-t-quick) var(--n-ease-out),
+    transform var(--n-t-quick) var(--n-ease-out);
+}
+
+.controls .use:hover,
+.controls .use:focus-visible {
+  background: var(--n-accent);
+  color: #04182c;
+  opacity: 0.9;
+}
+
+.root[data-light] .controls .use {
+  color: #fff;
+}
+
+.controls .use:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tray .item:focus-visible {
+  outline: none;
+  background: var(--c-tray);
+  color: var(--c-ink);
+}
+
+.controls .use:focus-visible {
+  outline: none;
+  box-shadow: var(--n-focus-glow);
+}
+
+.root[data-leaving] .bar {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--n-t-quick) var(--n-ease-in),
+    transform var(--n-t-quick) var(--n-ease-in);
+}
+
+.root[data-leaving][data-view="karaoke"] .karaoke {
+  opacity: 0;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .bar {
+    animation: none;
+  }
+
+  .scene,
+  .karaoke,
+  .line,
+  .root[data-leaving] .bar {
+    transition: none;
+  }
+}

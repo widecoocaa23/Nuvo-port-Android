@@ -1,0 +1,121 @@
+.tabs {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--n-ink-3);
+  font: var(--n-type-label);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--n-t-quick) var(--n-ease-out);
+}
+
+.tab:hover {
+  color: var(--n-ink-2);
+}
+
+.tab[aria-selected="true"],
+a.tab[aria-current="page"] {
+  color: var(--n-ink);
+}
+
+.tab:focus-visible {
+  outline: none;
+  color: var(--n-ink);
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+}
+
+.tabs[role="tablist"] {
+  isolation: isolate;
+  align-self: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tabs[role="tablist"] .tab {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--n-fill);
+  color: var(--n-ink);
+  font: 400 14px/32px var(--n-font);
+  transition:
+    color var(--n-t-quick) var(--n-ease-out),
+    background-color 150ms var(--n-ease-out);
+}
+
+.tabs[role="tablist"] .tab:hover {
+  background: var(--n-fill-hover);
+}
+
+.tabs[role="tablist"] .tab[aria-selected="true"] {
+  background: transparent;
+  color: var(--btn-primary-text);
+}
+
+.tabs[role="tablist"] .lens {
+  background: var(--btn-primary-bg);
+  box-shadow: none;
+}
+
+.tabs[role="tablist"] .tab:focus-visible:not([aria-selected="true"]) {
+  background: var(--n-focus-fill);
+}
+
+.tabs[role="tablist"] .tab[aria-selected="true"]:focus-visible .lens {
+  box-shadow: var(--n-focus-glow);
+}
+
+nav.tabs {
+  gap: var(--n-s-5);
+  padding-bottom: 8px;
+}
+
+a.tab {
+  border-radius: var(--n-r-s);
+  text-decoration: none;
+  isolation: isolate;
+}
+
+a.tab::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -9px -12px;
+  border-radius: var(--n-r-s);
+  transition: background-color var(--n-t-instant) var(--n-ease-out);
+}
+
+a.tab:focus-visible::after {
+  background: var(--n-focus-fill);
+}
+
+nav.tabs .line {
+  bottom: 0;
+  width: 100px;
+  height: 2px;
+  background: var(--n-accent);
+  transform: translateX(var(--x)) scaleX(calc(var(--w) / 100));
+  transform-origin: 0 0;
+  transition: transform var(--n-t-base) var(--n-ease-inout);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs .line {
+    transition: none;
+  }
+}

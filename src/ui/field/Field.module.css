@@ -1,0 +1,101 @@
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--n-deep);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  transition: background-color 380ms ease-out;
+}
+
+.sky {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.cover {
+  position: absolute;
+  inset: 0 0 50%;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.9) 45%, transparent 100%);
+}
+
+/* The blur fades the picture's own edges, so the picture overhangs the clip by three blur radii */
+.cover[data-tall] {
+  inset: 0 0 12%;
+}
+
+.cover > img {
+  position: absolute;
+  inset: calc(-3 * var(--blur));
+  width: calc(100% + 6 * var(--blur));
+  max-width: none;
+  height: calc(100% + 6 * var(--blur));
+  object-fit: cover;
+  opacity: 0;
+  transform: translateZ(0);
+  transition: opacity 380ms ease-out;
+}
+
+[data-mode="dark"] .cover > img[data-shown] {
+  opacity: 0.6;
+}
+
+[data-mode="light"] .cover > img {
+  mix-blend-mode: multiply;
+}
+
+[data-mode="light"] .cover > img[data-shown] {
+  opacity: 0.7;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--n-field) 40%, transparent);
+}
+
+.wallpaper {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  background: var(--n-deep);
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+:global([data-float][data-ink="light"]) {
+  --n-ink: #fff;
+  --n-ink-2: rgba(255, 255, 255, 0.84);
+  --n-ink-3: rgba(255, 255, 255, 0.58);
+  color: var(--n-ink);
+}
+
+:global([data-float][data-ink="dark"]) {
+  --n-ink: #101320;
+  --n-ink-2: rgba(16, 19, 32, 0.84);
+  --n-ink-3: rgba(16, 19, 32, 0.56);
+  color: var(--n-ink);
+}

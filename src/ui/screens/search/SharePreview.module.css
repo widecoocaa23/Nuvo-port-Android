@@ -1,0 +1,6 @@
+.line {
+  margin: 0;
+  color: var(--n-ink);
+  font: var(--n-type-body);
+  text-wrap: pretty;
+}

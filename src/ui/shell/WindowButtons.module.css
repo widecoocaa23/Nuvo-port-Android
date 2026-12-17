@@ -1,0 +1,154 @@
+.buttons {
+  --close: #e5484d;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+}
+
+.tray {
+  box-sizing: border-box;
+  padding: 0 2px;
+  border-radius: 20px;
+  background: var(--n-tray);
+  box-shadow: var(--n-tray-edge);
+}
+
+.buttons .button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--n-ink-2);
+  transition:
+    background-color 150ms var(--n-ease-out),
+    color 150ms var(--n-ease-out),
+    transform var(--n-t-quick) var(--n-ease-out);
+}
+
+.buttons .button > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.buttons .button:hover:not(:disabled),
+.buttons .button:focus-visible {
+  background: var(--n-tray-item-hover);
+  color: var(--n-ink);
+  outline: none;
+}
+
+.buttons .close:hover:not(:disabled),
+.buttons .close:focus-visible {
+  background: color-mix(in srgb, var(--close) 16%, transparent);
+  color: var(--close);
+}
+
+.buttons .button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.buttons .button:disabled {
+  opacity: 0.35;
+}
+
+/* After a minimize the pointer never left the button; drop its hover until the pointer moves. */
+:global(html[data-hover-reset]) .buttons .button:hover {
+  background: transparent;
+  color: var(--n-ink-2);
+}
+
+.lights {
+  --light-idle: #dcdcdd;
+  --light-glyph: rgb(0 0 0 / 0.5);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px;
+}
+
+:global(html[data-theme="dark"]) .lights {
+  --light-idle: #4b4b4f;
+}
+
+.lights.tray {
+  padding: 0 14px;
+}
+
+.light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.16);
+  color: var(--light-glyph);
+  cursor: default;
+  transition: background-color 120ms var(--n-ease-out);
+}
+
+/* A 20 px target around the 12 px light, edge to edge with its neighbours */
+.light::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+
+.closeLight {
+  --light: #ff5f57;
+}
+
+.minimizeLight {
+  --light: #febc2e;
+}
+
+.zoomLight {
+  --light: #28c840;
+}
+
+.light > svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.light > svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.lights:hover .light:not(:disabled) > svg,
+.lights:focus-within .light:not(:disabled) > svg {
+  opacity: 1;
+}
+
+.light:active:not(:disabled) {
+  filter: brightness(0.82);
+}
+
+.light:focus-visible {
+  outline: 2px solid var(--n-ink);
+  outline-offset: 2px;
+}
+
+.lights[data-blurred]:not(:hover) .light,
+.light:disabled {
+  background: var(--light-idle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buttons .button:active:not(:disabled) {
+    transform: none;
+  }
+}

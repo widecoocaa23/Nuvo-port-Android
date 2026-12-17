@@ -1,0 +1,96 @@
+/* --n-gutter mirrors contentGutter() in geometry.ts: keep them in step */
+.shell {
+  --n-gutter: 12px;
+  --n-hero: clamp(390px, 35vw, 640px);
+  timeline-scope: --page-scroll;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--n-deep);
+  color: var(--n-ink);
+  font-family: var(--n-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell[data-edge] {
+  border-radius: 0;
+}
+
+/* Size containment lets legacy pages measure the page area in cqh */
+.content {
+  position: absolute;
+  top: 62px;
+  bottom: 6px;
+  left: calc(6px + var(--rail-space, 0px));
+  right: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 12px;
+  container-type: size;
+  scrollbar-gutter: stable;
+  scroll-timeline: --page-scroll;
+}
+
+.sheet {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  bottom: 6px;
+  left: calc(6px + var(--rail-space, 0px));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--n-deep) 16%, transparent);
+  box-shadow: var(--n-tray-edge);
+  pointer-events: none;
+}
+
+.sheet[data-player-below] {
+  bottom: 76px;
+}
+
+:root[data-theme="light"] .sheet {
+  background: color-mix(in srgb, #fff 20%, transparent);
+}
+
+.content[data-player-below] {
+  bottom: 76px;
+}
+
+.content[data-locked] {
+  overflow-y: hidden;
+}
+
+.column {
+  --page-inset-top: 0px;
+  --page-inset-bottom: 70px;
+  --floating-inset-bottom: 0px;
+  box-sizing: content-box;
+  min-height: calc(100% - 82px);
+  padding: 6px var(--n-gutter) 76px;
+}
+
+.content[data-player-below] .column {
+  --page-inset-bottom: 0px;
+  padding-bottom: 16px;
+}
+
+/* Legacy h-full pages scroll inside themselves: full height below the top bar, own player padding */
+.column:has(> :global(.h-full)) {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.column > :global(.h-full) {
+  height: calc(100cqh - 6px);
+}
+
+/* Over the whole window: the body's 4 px gutter would move the measured column edges */
+.karaoke {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #000;
+}
