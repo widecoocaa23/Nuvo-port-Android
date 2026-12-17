@@ -37,9 +37,9 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          awk -v v="$VERSION" '$1=="##" && $2==v {f=1; next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          awk -v v="$VERSION" '$1=="##" && $2==v {f=1; next} /^## /{f=0} f' README.md > notes.md
           if [ ! -s notes.md ]; then
-            echo "CHANGELOG.md has no section named '## $VERSION'" >&2
+            echo "README.md has no changelog section named '## $VERSION'" >&2
             exit 1
           fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

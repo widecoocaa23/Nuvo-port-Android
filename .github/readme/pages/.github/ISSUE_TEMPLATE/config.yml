@@ -10,5 +10,5 @@ contact_links:
     url: https://discord.gg/rHz3dg9S9T
     about: Ask and talk in the Nuvo Discord server.
   - name: Security vulnerability
-    url: {{repo}}/blob/main/SECURITY.md
+    url: {{repo}}/blob/main/README.md#security-policy
     about: Report privately by email. Do not open a public issue.

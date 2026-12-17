@@ -1,0 +1,523 @@
+<!-- Consolidated from LICENSING.md -->
+
+# Licensing
+
+Nuvo is licensed under the GNU Affero General Public License, version 3 or any later version (AGPL-3.0-or-later). The text is in `LICENSE`.
+
+```
+Nuvo
+Copyright (C) 2026 Denys Ziuziuk
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+```
+
+## What you can do
+
+- Use Nuvo for any purpose, personal or commercial.
+- Read, change and rebuild the source.
+- Redistribute Nuvo or a modified version, for free or for money.
+- Run a modified version as a network service.
+
+## What you must do
+
+If you distribute a modified version, or let people use it over a network, you must offer them the complete source of your version under the AGPL-3.0-or-later. That includes your changes and any code you combine with Nuvo into one work. Keep the copyright and licence notices.
+
+If your version contains the visual engine (`src/visual`), keep the line "Visual engine by Denys Ziuziuk and contributors · nuvo.quest" in its About screen. This is the one additional term under section 7(b), set out in `NOTICE`.
+
+## What the licence does not cover
+
+- Closed-source use is not licensed. You cannot ship Nuvo, or a work built on Nuvo code, as a proprietary product.
+- The name and mark "Nuvo" are not licensed. See [Trademarks](#trademarks).
+- Third-party components keep their own licences. See `THIRD-PARTY-NOTICES`.
+
+## Helper tools downloaded at run time
+
+Nuvo does not ship yt-dlp, Deno or ffmpeg, so they are not part of its packages or of `THIRD-PARTY-NOTICES`. When one is missing, the app downloads an official build from the source below, checks its SHA-256 hash and keeps it in its own tools folder. A working copy already on the system is used first. Each tool keeps its own licence.
+
+| Tool                  | Licence                                                          | Source                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| yt-dlp                | Unlicense; the standalone builds are GPL-3.0-or-later as a whole | [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases), checked against the release's `SHA2-256SUMS` and updated once a day |
+| Deno 2.9.8            | MIT                                                              | [Deno releases](https://github.com/denoland/deno/releases/tag/v2.9.8)                                                             |
+| ffmpeg 7.0.2, Linux   | GPL-3.0                                                          | [John Van Sickle's static builds](https://johnvansickle.com/ffmpeg/)                                                              |
+| ffmpeg 9.0.2, Windows | GPL-3.0                                                          | [Gyan Doshi's essentials build](https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2)                                          |
+| ffmpeg 9.0.2, macOS   | GPL-3.0                                                          | [Martin Riedl's signed builds](https://ffmpeg.martin-riedl.de/)                                                                   |
+
+## If you break the terms
+
+Using Nuvo outside the AGPL-3.0-or-later is copyright infringement. Section 8 of the licence ends your rights when you violate it. You can get them back under the conditions in that section.
+
+## Commercial licence
+
+If the AGPL does not fit your product, ask the author for a separate commercial licence: hello@nuvo.quest.
+
+Contributions are accepted under a Developer Certificate of Origin sign-off, which lets the author offer such licences. See [Contributing](#contributing).
+
+This summary is not legal advice. `LICENSE` governs.
+
+---
+
+<!-- Consolidated from PACKAGING.md -->
+
+# Packaging
+
+How to build Nuvo from source and what the release files contain. Using Nuvo is covered at https://nuvo.quest/docs.
+
+## Build from source
+
+Requirements: Node 22 with pnpm, a stable Rust toolchain, SQLCipher (`libsqlcipher-dev` or `sqlcipher-devel`) and a Secret Service keyring (GNOME Keyring or KWallet).
+
+```sh
+pnpm install
+pnpm electron:build:linux   # AppImage, deb and rpm for this machine's arch, in release/
+```
+
+`pnpm electron:build:win` and `pnpm electron:build:mac` build the other systems; the Windows installer needs Wine on Linux and the macOS packages need a Mac. The release workflow builds all of them.
+
+Every package carries the `nuvo-core` daemon built for its own arch. `pnpm core:build` compiles it and `node scripts/stage-core.mjs` copies it where the packager reads it. Linux builds made on Ubuntu 22.04 run on glibc 2.35 and newer.
+
+## Release files
+
+Files are named `Nuvo-<version>-<os>-<arch>.<ext>`.
+
+| System                | Files                               | Updates                                                       |
+| --------------------- | ----------------------------------- | ------------------------------------------------------------- |
+| Linux x64 and arm64   | `.AppImage`, `.deb`, `.rpm`         | AppImage updates itself; deb and rpm say a new version is out |
+| Windows x64 and arm64 | `.exe` (per-user installer), `.zip` | updates itself                                                |
+| macOS arm64 and x64   | `.dmg`, `.zip`                      | says a new version is out                                     |
+
+Each release also has `SHA256SUMS`, the `latest*.yml` update feeds and CycloneDX SBOMs for the npm and cargo dependencies.
+
+## Identity
+
+The app id is `quest.nuvo.Nuvo` everywhere: the desktop entry, the Wayland app id and X11 window class, the AppStream metadata and the Windows AppUserModelID. The deb and rpm install `quest.nuvo.Nuvo.desktop` and the `nuvo` icon. An AppImage writes its own `quest.nuvo.Nuvo.desktop` and icons into `~/.local/share` on first start, unless a package already installed them; Settings, Playback, "Show Nuvo in the applications menu" removes them.
+
+The profile stays at `~/.config/@nuvo/client` (Linux), `%APPDATA%\@nuvo\client` (Windows) or `~/Library/Application Support/@nuvo/client` (macOS), and the library key in the system keyring as `nuvo-core`. Uninstalling keeps both.
+
+---
+
+<!-- Consolidated from TRADEMARKS.md -->
+
+# Trademarks
+
+"Nuvo", the Nuvo name in the app and its documentation, and the Nuvo logo and app icon are marks of Denys Ziuziuk. The AGPL-3.0-or-later licenses the source code. It does not license these marks.
+
+## You may
+
+- Say that your software works with Nuvo, or is based on Nuvo, if that is true.
+- Use the name to refer to the original project in links, articles and reviews.
+- Build and run unmodified Nuvo for yourself.
+
+## You may not
+
+- Publish a modified version under the name "Nuvo", or under a name or logo that could be mistaken for it.
+- Suggest that the author endorses or maintains your fork.
+
+## Forks
+
+A fork must use its own name and its own icon, and must remove the Nuvo name and logo from the window title, the desktop entry, the installer and the `nuvo://` link scheme. Keep the copyright and licence notices required by the AGPL.
+
+## Other names
+
+Spotify, YouTube Music, SoundCloud and other service names in this repository describe what Nuvo plays or replaces. They belong to their owners. Nuvo has no affiliation with them, and they do not endorse it.
+
+Questions: hello@nuvo.quest.
+
+---
+
+<!-- Consolidated from Android-Port.md -->
+
+# Android port
+
+Nuvo's Android app uses Capacitor to host the existing React interface. The native Android app starts the Rust server as a JNI library and connects to it through a loopback-only HTTP listener.
+
+## Current status
+
+- The Android core has been built for `arm64-v8a` and `x86_64`.
+- Debug and release APK builds have succeeded. The debug APK is signed with the Android debug key; the release APK is unsigned.
+- The debug APK has been installed successfully on the connected Android device.
+- Capacitor's native HTTP fetch patch is enabled so Android catalog searches are not blocked by WebView CORS.
+- Android artwork uses native HTTP for the existing allowlisted image CDNs, then displays the result through a local blob URL.
+- Android plays media elements directly without Web Audio or cross-origin mode, avoiding WebView CORS failures on remote audio streams.
+- Android support is not yet feature-complete; see [Known limitations](#known-limitations).
+
+## Build on Windows
+
+Required tools:
+
+- Node.js 22+ and pnpm
+- Stable Rust and `cargo-ndk`
+- JDK 21
+- Android SDK Platform 37, Build Tools 37, and the Android NDK
+- MSYS2 with `perl`, `make`, and `sh` available in `usr\bin`
+
+The core build helper uses `C:\msys64` by default. Set `MSYS2_ROOT` if MSYS2 is installed elsewhere. Set `ANDROID_SDK_ROOT` if the SDK is not under `%LOCALAPPDATA%\Android\Sdk`.
+
+From the project root, run:
+
+```powershell
+pnpm install
+pnpm android:core
+pnpm android:sync
+Push-Location android
+.\gradlew.bat assembleDebug
+Pop-Location
+```
+
+The debug APK is generated at:
+
+```text
+android\app\build\outputs\apk\debug\app-debug.apk
+```
+
+Alternatively, `pnpm android:run` builds the Android core and web assets, synchronizes Capacitor, and runs the app on a connected device or emulator.
+
+## Install and launch on a device
+
+Enable USB debugging, connect and unlock the phone, then check that ADB sees it:
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$apk = "$PWD\android\app\build\outputs\apk\debug\app-debug.apk"
+& $adb devices
+```
+
+Install the debug APK and approve the installation prompt on the phone:
+
+```powershell
+& $adb install -r $apk
+```
+
+Only after ADB reports `Success`, launch the app:
+
+```powershell
+& $adb shell am start -n quest.nuvo.Nuvo/.MainActivity
+```
+
+On Xiaomi devices, if installation is blocked or canceled, check **Settings → Additional settings → Developer options** for **Install via USB** and, if present, **USB debugging (Security settings)**. Keep the phone unlocked and approve the installation prompt. Do not disable device security globally.
+
+`INSTALL_FAILED_USER_RESTRICTED` means Android or the device vendor blocked or canceled the installation. An `Activity class ... does not exist` error after that is expected: the app was not installed, so there is no activity to launch.
+
+## Known limitations
+
+- Music import still needs Android document-picker (SAF) support.
+- Background playback needs an Android foreground media service and lock-screen controls.
+- The Android YouTube worker is not implemented.
+- Android's direct playback path does not support Web Audio effects, spectrum analysis, or gapless/crossfade transitions.
+- The master key is stored in app-private storage, not Android Keystore.
+
+The Android host and core build are in place, but these gaps mean the port should not yet be considered feature-complete or production-ready.
+
+---
+
+<!-- Consolidated from MODIFICACIONES_ANDROID.md -->
+
+# Modificaciones recientes de Android
+
+Actualizado: 17 de diciembre de 2026
+
+## Refresco de géneros en Home
+
+- Cada toque en el botón de refresco solicita una nueva lista de radio, en vez de reutilizar la lista obtenida al abrir Home.
+- La búsqueda va rotando el tema semilla de la radio para ofrecer canciones distintas.
+- Verificado en el dispositivo: los botones de **Rock Classics** y **Electronic** actualizaron sus canciones.
+
+## Consistencia del tema
+
+- El fondo difuminado derivado de la portada ahora conserva solo un matiz sutil, para que predomine el color del tema seleccionado.
+- Se aplica una capa de color del tema en modo oscuro y claro.
+- Los fondos personalizados elegidos en **Background** siguen siendo independientes.
+
+## Verificación
+
+- Pruebas de Home y géneros: **31 pasaron**.
+- Pruebas del fondo y sincronización del tema: **12 pasaron**.
+- TypeScript, Oxlint y Prettier: correctos.
+- APK Android compilado e instalado en el dispositivo para comprobar los cambios.
+
+---
+
+<!-- Consolidated from .github/MAINTAINERS.md -->
+
+# Maintainer notes
+
+Short notes for the repository owner. User and developer documentation lives on https://nuvo.quest/docs; building from source is in the [Packaging section](#packaging).
+
+## Cut a release
+
+1. On `main`, make sure CI is green.
+2. If dependencies changed, run `node scripts/third-party-notices.mjs` and commit the new `THIRD-PARTY-NOTICES`.
+3. Bump `version` in `package.json`. The tag is `v` plus this version; the workflow stops if they differ. `core/Cargo.toml` has its own version, which the release does not read.
+4. Add a `## <version>` section under the Changelog heading in `README.md`. `release.yml` stops without one and uses it as the release notes, so write it for listeners.
+5. Add a `<release>` entry to `build/linux/quest.nuvo.Nuvo.metainfo.xml`.
+6. Merge through a pull request, then tag the merge commit: `git tag -s v0.3.0 -m "Nuvo 0.3.0"` and `git push origin v0.3.0`.
+7. `release.yml` builds every target, writes checksums and SBOMs, attests the build and creates a draft. Download one Linux build, run it, check the notes and that the `latest*.yml` files are attached (auto-update reads them), then publish.
+8. If a job failed: fix it on `main`, `gh release delete v0.3.0 --cleanup-tag`, tag again. Try a risky release as `v0.x.0-rc.1` first.
+
+Versions: `0.MINOR.0` for features or any change to stored data, `0.MINOR.PATCH` for fixes. A tag with `-` is published as a pre-release. Linux is supported; the Windows and macOS jobs are `experimental: true` in `release.yml` until they pass.
+
+## Secrets
+
+All optional. Without them the workflows still run and ship unsigned files.
+
+- macOS signing: `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` (Apple Developer Program, 99 USD per year).
+- Windows signing, Azure Trusted Signing: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGN_ENDPOINT`, `AZURE_SIGN_ACCOUNT`, `AZURE_SIGN_PROFILE`. Or a classic certificate: `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`.
+- Linux needs none: checksums and the build attestation cover integrity.
+- Telegram: `telegram-upload.yml` sends each published release's files to https://t.me/NuvoAppBot. It needs all six of `BOT_TOKEN`, `TG_API_ID`, `TG_API_HASH`, `ADMIN_ID`, `UPLOAD_SECRET`, `WORKER_URL` (and optionally the variable `ADMIN_LANG`) and skips itself when any is missing. It can be run by hand for an older tag.
+
+## Repository settings
+
+- Protect `main`: required checks `check`, `audit` and `cargo-deny` from `ci.yml`, linear history, squash merges only, no force pushes. Protect tags `v*` with a ruleset.
+- Turn on Discussions, private vulnerability reporting, secret scanning with push protection, Dependabot alerts and code scanning (`codeql.yml` and `scorecard.yml` upload to it).
+- Upload `.github/readme/social.png` as the social preview (Settings, General).
+- Labels used by the templates: `bug`, `enhancement`, `needs-triage`, `needs-info`, plus `platform: *` and `area: *`.
+
+## README and pages
+
+`README.md` is the repository's only Markdown file and contains the public, Android, desktop and maintainer documentation. It is rendered from `.github/readme/` by `python3 .github/readme/build.py`; edit the template, page sources, changelog, extra-docs source or JSON there, not the output. GitHub issue forms remain YAML; the pull-request checklist and support guidance are documented in this file, not installed as GitHub Markdown templates. `python3 .github/readme/test_build.py` rebuilds the README and issue forms and checks that no other Markdown file is produced. The builder needs Pillow and Chrome. New captures of the app: name them in `media.json` and run `python3 .github/readme/build.py --media <folder>`.
+
+## Benchmarks
+
+`node scripts/bench/suite.mjs --exe <packaged nuvo>` writes its results to `bench-results/`, which git ignores. Copy the numbers you want into `.github/readme/bench.json`.
+
+## Donation link
+
+Three places: the `support` link in `.github/readme/data.json` (the README button), the `custom:` key in `.github/FUNDING.yml`, and `DONATE_URL` in `src/ui/screens/settings/donate.ts` (the Settings link stays hidden until it is set).
+
+## Download counter
+
+The site shows a total from a Cloudflare Worker with D1 that keeps a high-water mark of `download_count` per release asset, so deleting a release never lowers the total. It lives with the website, not in this repository.
+
+---
+
+<!-- Consolidated from .github/PULL_REQUEST_TEMPLATE.md -->
+
+# Pull request template
+
+## What changed
+
+<!-- One change per pull request. Say what it does and why. -->
+
+## How it was checked
+
+<!-- Commands you ran and what you saw. Tests for new behavior are required. -->
+
+- [ ] `pnpm check` passes
+- [ ] `pnpm core:test` passes (if the daemon changed)
+- [ ] I tried the change in the running app (if it touches the UI)
+
+## Checklist
+
+- [ ] Every commit has a `Signed-off-by` line (`git commit -s`, see [Contributing](#contributing))
+- [ ] No new dependency, or the reason and its licence are written below
+- [ ] No code or assets taken from a project whose licence does not allow it
+- [ ] If behavior changed, the description says what the site docs need
+
+## New dependencies
+
+<!-- Name, licence, and why 20 lines of our own code do not do the job. Delete if none. -->
+
+---
+
+<!-- Consolidated from android/README.md -->
+
+# Android
+
+The Android project wraps the existing React renderer with Capacitor. The native entry point is `app/src/main/java/quest/nuvo/Nuvo/MainActivity.java`; native-to-web runtime capabilities belong in `NuvoRuntimePlugin`.
+
+## Build and run
+
+Requirements: Node.js 22+, pnpm, stable Rust, `cargo-ndk`, JDK 21, Android SDK Platform 37, and the Android NDK.
+
+On Windows, also install MSYS2 with its `perl`, `make`, and `sh` packages. The Android core build configures `cargo-ndk` for MSYS2 automatically; set `MSYS2_ROOT` if MSYS2 is not installed at `C:\msys64`.
+
+The Capacitor packages are MIT-licensed: `@capacitor/core` provides the web/native bridge, `@capacitor/android` supplies the Android runtime, and `@capacitor/cli` generates and synchronizes the native project. The Android-only `jni` Rust crate is dual-licensed MIT/Apache-2.0 and exposes the core startup entry point.
+
+    pnpm install
+    pnpm android:core
+    pnpm android:sync
+    pnpm android:open
+
+Run the `app` configuration from Android Studio, or use `pnpm android:run` with an attached device or emulator. The Android core build currently targets arm64 and x86_64.
+
+## Current scope
+
+The host starts the Rust core as an Android shared library and exposes it on a loopback-only HTTP listener. Android requests use a random per-install token in the URL path, and the Android build's content security policy only permits that fixed loopback port. The token is stored in app-private preferences; app backups are disabled.
+
+The core currently stores its master key in app-private storage; this is not equivalent to Android Keystore protection. This is not yet a feature-complete Android port: the UI still needs Android document-picker support for music imports, a foreground media service and lock-screen controls, and an Android YouTube worker. The core library build and APK still need validation on a machine with the Android toolchain.
+
+---
+
+<!-- Consolidated from desktop/README.md -->
+
+# Nuvo panel widgets
+
+Nuvo in the desktop's own top bar, for sessions where the Notch can't be pinned (GNOME on Wayland) or where you
+prefer the panel: the cover, title and artist, play and pause, next and previous, like and dislike, the progress
+line and the current lyrics line. A click on the cover opens Nuvo.
+
+Nuvo sets them up from **Settings > Notch** with one click. To do it by hand:
+
+## GNOME Shell 47 to 50
+
+```sh
+pnpm panel:pack     # writes desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip
+gnome-extensions install --force desktop/dist/nuvo-panel@nuvo.quest.shell-extension.zip
+```
+
+Log out and back in (Wayland loads new extensions at login), then turn on **Nuvo** in Extensions. It sits right of the clock.
+
+Once the widget is installed in your own extensions folder, Nuvo keeps it current: when the app brings a newer widget,
+it reinstalls it on start and says so once. Log out and back in to see the new one.
+
+## KDE Plasma 6.4 and newer
+
+```sh
+kpackagetool6 --type Plasma/Applet --install desktop/plasma/quest.nuvo.panel   # --upgrade for a newer copy
+```
+
+Right-click the panel, choose **Add Widgets** and add **Nuvo**. Middle click plays or pauses, the wheel skips.
+
+## Waybar (Hyprland, Sway and other wlroots desktops)
+
+Needs `jq` and `busctl` (systemd).
+
+```sh
+mkdir -p ~/.config/waybar/nuvo && cp desktop/waybar/* ~/.config/waybar/nuvo/
+```
+
+Paste the modules from `waybar/config.jsonc` into your Waybar config, add `"group/nuvo"` to a module list, and put
+`@import "nuvo/style.css";` at the end of your `style.css`. Middle click on the title plays or pauses, the wheel skips.
+
+## QuickShell and other MPRIS widgets
+
+Any widget that reads MPRIS shows Nuvo with no setup: title, artist, album, cover, length, position, play and pause,
+next, previous and seeking. Nuvo's player calls itself `Nuvo` (its `Identity`). A QuickShell bar item, for example:
+
+```qml
+import QtQuick
+import Quickshell.Services.Mpris
+
+Row {
+  id: nuvo
+  readonly property MprisPlayer player: Mpris.players.values.find((p) => p.identity === "Nuvo") ?? null
+  visible: player !== null
+  spacing: 8
+
+  Image {
+    width: 20
+    height: 20
+    source: nuvo.player?.trackArtUrl ?? ""
+    fillMode: Image.PreserveAspectCrop
+  }
+  Text {
+    text: `${nuvo.player?.trackTitle ?? ""} · ${nuvo.player?.trackArtist ?? ""}`
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      onClicked: (mouse) => mouse.button === Qt.RightButton ? nuvo.player.next() : nuvo.player.togglePlaying()
+    }
+  }
+  // QuickShell reads the position on demand; this keeps a progress bar moving
+  Timer {
+    running: nuvo.player?.isPlaying ?? false
+    interval: 1000
+    repeat: true
+    onTriggered: nuvo.player.positionChanged()
+  }
+}
+```
+
+Like, dislike and the lyrics line come from the D-Bus interface below.
+
+## The Notch next to a bar
+
+On Hyprland and Sway a bar drawn by the shell stays above every window, so by default the Notch sits right below it.
+**Settings > Notch > Placement** moves it: the screen, the side, the top edge (screen edge or below the bar), a gap and,
+outside Hyprland and Sway, whether it stays above everything.
+
+## The D-Bus interface
+
+Playback, metadata and the cover come from Nuvo's MPRIS player, the standard one every desktop reads. What MPRIS
+can't carry, Nuvo publishes on the **session bus only** while it runs:
+
+|           |                           |
+| --------- | ------------------------- |
+| Bus name  | `quest.nuvo.Nuvo.Player`  |
+| Object    | `/quest/nuvo/Nuvo/Player` |
+| Interface | `quest.nuvo.Nuvo.Player`  |
+
+| Member             | Type         |                                                                                                                     |
+| ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `MprisName`        | property `s` | Nuvo's MPRIS bus name, so a widget finds the right player without guessing                                          |
+| `TrackId`          | property `s` | Nuvo's ID of the playing song, empty when nothing plays                                                             |
+| `Liked`            | property `b` | the playing song is in Liked songs                                                                                  |
+| `LyricsLine`       | property `s` | the line being sung, empty without timed lyrics                                                                     |
+| `LyricsJson`       | property `s` | the playing song's timed lyrics as a JSON array of `{ timeMs, text }`, at most 500 lines, `[]` without timed lyrics |
+| `UpNextJson`       | property `s` | the next songs in the queue as a JSON array of `{ id, title, artist, coverUrl, durationMs }`, at most 3             |
+| `ToggleLike()`     | method       | like or unlike the playing song                                                                                     |
+| `PlayUpNext(s id)` | method       | plays the song with this `id` from `UpNextJson`; any other ID is ignored                                            |
+| `Dislike()`        | method       | "Not interested" in the playing song; it skips to the next one                                                      |
+| `Show()`           | method       | brings the Nuvo window up                                                                                           |
+
+Properties are read-only and announced with `org.freedesktop.DBus.Properties.PropertiesChanged`. `ToggleLike` and `Dislike` do
+nothing when no song is playing. MPRIS doesn't announce the position, so widgets read `Position` while their card
+is open.
+
+## Working on the widgets
+
+`dev/fake-nuvo.ts` is a stand-in Nuvo (the real `quest.nuvo.Nuvo.Player` service and a small MPRIS player) for a private bus.
+`dev/gnome-check.sh` loads the GNOME extension into a headless GNOME Shell next to it and saves screenshots; it
+doesn't touch the running desktop.
+
+```sh
+dbus-run-session -- sh -c 'node --experimental-transform-types desktop/dev/fake-nuvo.ts & sleep 1; desktop/waybar/nuvo-waybar follow'
+desktop/dev/gnome-check.sh ~/.cache/nuvo-panel-check
+```
+
+---
+
+# Release notes template source
+
+This source is used by the release-notes generator. The placeholders below are intentionally literal.
+
+<details>
+<summary>Show the template</summary>
+
+<pre>&lt;picture&gt;&lt;source media="(prefers-color-scheme: dark)" srcset="{{repo}}/raw/{{tag}}/.github/readme/release-dark.png"&gt;&lt;img src="{{repo}}/raw/{{tag}}/.github/readme/release-light.png" width="100%" alt="Nuvo. {{tagline}}"&gt;&lt;/picture&gt;
+
+{{changes}}
+
+## Install
+
+| System | Download |
+|---|---|
+{{install}}
+
+### Encrypted edition
+
+The same Nuvo with the library and the audio cache encrypted on disk, under a key kept in the system keyring. Switching editions keeps your likes, playlists, lyrics and settings.
+
+| System | Download |
+|---|---|
+{{install_encrypted}}
+
+On Linux, the encrypted edition keeps its key in a Secret Service keyring such as GNOME Keyring or KWallet; the standard edition uses the keyring only for the accounts you connect. Full steps: [the install guide]({{site}}/docs/install).
+
+## Unsigned builds
+
+{{unsigned}}
+
+## Check your download
+
+Compare the file with `SHA256SUMS`, or ask GitHub which workflow built it:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify FILE --repo {{slug}}
+```
+
+{{more}}</pre>
+
+</details>

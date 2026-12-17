@@ -15,11 +15,23 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-DATA = json.loads((HERE / "data.json").read_text())
-BENCH = json.loads((HERE / "bench.json").read_text())
-MEDIA = json.loads((HERE / "media.json").read_text())
-FONT = json.loads((HERE / "glyphs.json").read_text())["weights"]
-TOKENS = json.loads((ROOT / "src/data/look/presetTokens.json").read_text())["nuvo"]["tokens"]
+
+
+def read_utf8(path):
+    with path.open(encoding="utf-8") as source:
+        return source.read()
+
+
+def write_utf8(path, text):
+    with path.open("w", encoding="utf-8", newline="\n") as target:
+        target.write(text)
+
+
+DATA = json.loads(read_utf8(HERE / "data.json"))
+BENCH = json.loads(read_utf8(HERE / "bench.json"))
+MEDIA = json.loads(read_utf8(HERE / "media.json"))
+FONT = json.loads(read_utf8(HERE / "glyphs.json"))["weights"]
+TOKENS = json.loads(read_utf8(ROOT / "src/data/look/presetTokens.json"))["nuvo"]["tokens"]
 ICONS = ROOT / "src/ui/icons/svg"
 BRANDS = HERE / "brands"
 # Each pill brand mark keeps its own colour
@@ -41,7 +53,12 @@ MARK = (
     "A18 18 0 0 1 178 32 L194 32 A30 30 0 0 1 224 62 L224 194 A30 30 0 0 1 194 224 L168.08 224 A14 14 0 0 1 155.96 217 "
     "L125.86 164.86 A16 16 0 0 0 96 172.86 L96 206 A18 18 0 0 1 78 224 L62 224 A30 30 0 0 1 32 194 Z"
 )
-NAV = [("Contributing", "CONTRIBUTING.md"), ("Security", "SECURITY.md"), ("Code of conduct", "CODE_OF_CONDUCT.md"), ("Support", ".github/SUPPORT.md")]
+NAV = [
+    ("Contributing", "README.md#contributing"),
+    ("Security", "README.md#security-policy"),
+    ("Code of conduct", "README.md#code-of-conduct"),
+    ("Support", "README.md#getting-help"),
+]
 MATRIX_WORDS = {"y": "yes", "p": "partly", "n": "no", "u": "unknown"}
 
 
@@ -77,7 +94,7 @@ def wrap(text, size, width, weight=600):
 
 
 def inner_svg(path):
-    return re.sub(r"^<svg[^>]*>|</svg>\s*$", "", path.read_text().strip())
+    return re.sub(r"^<svg[^>]*>|</svg>\s*$", "", read_utf8(path).strip())
 
 
 def encode(image, width):
@@ -452,7 +469,7 @@ def rasterize(art, target, scale=1):
         sys.exit(f"Chrome is needed to draw {target.name}")
     with tempfile.TemporaryDirectory(dir=Path.home() / ".cache") as temp:
         page = Path(temp) / "art.html"
-        page.write_text(f"<!doctype html><style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style>{art.render()}")
+        write_utf8(page, f"<!doctype html><style>html,body{{margin:0;background:transparent}}svg{{display:block}}</style>{art.render()}")
         subprocess.run([
             chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={temp}/profile",
             f"--force-device-scale-factor={scale}", f"--window-size={art.width},{round(art.height)}",
@@ -461,7 +478,7 @@ def rasterize(art, target, scale=1):
 
 
 def save(name, art):
-    (HERE / f"{name}.svg").write_text(art.render())
+    write_utf8(HERE / f"{name}.svg", art.render())
 
 
 def build_art():
@@ -626,14 +643,31 @@ def build_readme():
         "repo": DATA["repo"],
         "site": DATA["site"],
     }
-    text = fill((HERE / "README.template.md").read_text(), values, "README")
-    (ROOT / "README.md").write_text(text)
+    text = fill(read_utf8(HERE / "README.template.txt"), values, "README")
+    values = {
+        "head": "",
+        "nav": "",
+        "form-head": form_head(),
+        "site": DATA["site"],
+        "repo": DATA["repo"],
+        "version": DATA["version"],
+    }
+    pages = [PAGES / f"{name}.md.template" for name in ("CONTRIBUTING", "SECURITY", "CODE_OF_CONDUCT", "DESIGN-NOTES")]
+    pages.append(PAGES / ".github" / "SUPPORT.md.template")
+    for source in pages:
+        text += "\n\n---\n\n" + fill(read_utf8(source), values, source.name).strip()
+    text += "\n\n---\n\n" + read_utf8(HERE / "changelog.txt").strip()
+    text += "\n\n---\n\n" + read_utf8(HERE / "extra-docs.txt").strip()
+    write_utf8(ROOT / "README.md", text)
 
 
 def page_nav(target):
     items = []
-    for label, path in NAV:
+    for label, destination in NAV:
+        path, separator, anchor = destination.partition("#")
         link = os.path.relpath(ROOT / path, target.parent)
+        if separator:
+            link += f"#{anchor}"
         items.append(f"**{label}**" if ROOT / path == target else f"[{label}]({link})")
     return "<sub>" + " · ".join(items + [f"[Docs]({DATA['site']}/docs)"]) + "</sub>"
 
@@ -647,6 +681,8 @@ def build_pages():
     for source in PAGES.rglob("*"):
         if not source.is_file():
             continue
+        if source.suffix.lower() != ".yml":
+            continue
         target = ROOT / source.relative_to(PAGES)
         values = {
             "head": picture("banner", "Nuvo. " + DATA["tagline"], root=os.path.relpath(HERE, target.parent)),
@@ -656,9 +692,9 @@ def build_pages():
             "repo": DATA["repo"],
             "version": DATA["version"],
         }
-        text = fill(source.read_text(), values, source.name)
+        text = fill(read_utf8(source), values, source.name)
         note = "Generated by .github/readme/build.py. Edit .github/readme/pages/ and data.json, not this file."
-        target.write_text((f"# {note}\n" if target.suffix == ".yml" else f"<!-- {note} -->\n") + text)
+        write_utf8(target, (f"# {note}\n" if target.suffix == ".yml" else f"<!-- {note} -->\n") + text)
 
 
 def import_media(folder):

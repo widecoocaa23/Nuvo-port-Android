@@ -73,7 +73,7 @@ def render(tag, names, changes):
         "slug": DATA["repo"].removeprefix("https://github.com/"),
         "more": more,
     }
-    text = (HERE / "release-notes.template.md").read_text()
+    text = (HERE / "release-notes.template.txt").read_text(encoding="utf-8")
     for key, value in values.items():
         text = text.replace("{{" + key + "}}", value)
     if "{{" in text:

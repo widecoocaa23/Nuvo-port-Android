@@ -7,7 +7,7 @@ body:
       value: |
         {{form-head}}
 
-        Search existing issues first. For a security problem, use the [private route]({{repo}}/blob/main/SECURITY.md) instead.
+        Search existing issues first. For a security problem, use the [private route]({{repo}}/blob/main/README.md#security-policy) instead.
   - type: textarea
     id: what
     attributes:

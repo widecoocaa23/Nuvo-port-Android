@@ -1,6 +1,8 @@
 import json
+import os
 import re
 import xml.etree.ElementTree as ElementTree
+from pathlib import Path
 
 import build
 import release_notes
@@ -8,10 +10,10 @@ import release_notes
 build.build_art()
 build.build_readme()
 build.build_pages()
-readme = (build.ROOT / "README.md").read_text()
+readme = (build.ROOT / "README.md").read_text(encoding="utf-8")
 
 for path in build.HERE.glob("*.svg"):
-    source = path.read_text()
+    source = path.read_text(encoding="utf-8")
     ElementTree.fromstring(source)
     assert "<script" not in source and "<text" not in source and "@font-face" not in source, path
     assert not re.search(r'(href|src)="https?:', source), path
@@ -25,11 +27,11 @@ for name in ["head", "speed", "matrix", "platforms", "banner"] + [f"feature-{spe
 for name in build.DATA["pills"]:
     for theme in build.THEMES:
         assert (build.HERE / f"pill-{name}-{theme}.svg").exists(), name
-assert "data:image/webp;base64," in (build.HERE / "head-dark.svg").read_text()
+assert "data:image/webp;base64," in (build.HERE / "head-dark.svg").read_text(encoding="utf-8")
 
 for reference in re.findall(r'(?:srcset|src)="(\.github/[^"]+)"', readme):
     assert (build.ROOT / reference).exists(), reference
-for icon in re.findall(r'"icon": "([a-z-]+)"', (build.HERE / "data.json").read_text()):
+for icon in re.findall(r'"icon": "([a-z-]+)"', (build.HERE / "data.json").read_text(encoding="utf-8")):
     assert (build.ICONS / f"{icon}.svg").exists(), icon
 for item in build.DATA["platforms"]:
     assert (build.BRANDS / f"{item['brand']}.svg").exists(), item["brand"]
@@ -38,18 +40,19 @@ for key in build.MEDIA["sources"]:
         assert build.shot_path(key, theme).stat().st_size < 3 * 1024 * 1024, key
 assert {spec["widget"] for spec in build.DATA["features"]} <= set(build.MEDIA["widgets"])
 
-assert "{{" not in readme and "None" not in readme
-assert "—" not in readme and "–" not in readme
-assert not re.search(r"\b(Electron|React|Rust|TypeScript)\b", readme)
-why = readme.split("## Why Nuvo")[1].split("## Install")[0]
-outside = readme.replace(why, "")
+marketing = readme.split("\n# Contributing\n", 1)[0]
+assert "{{" not in marketing and "None" not in marketing
+assert "—" not in marketing and "–" not in marketing
+assert not re.search(r"\b(Electron|React|Rust|TypeScript)\b", marketing)
+why = marketing.split("## Why Nuvo")[1].split("## Install")[0]
+outside = marketing.replace(why, "")
 for name in ("Liner", "Riff", "Strawberry", "Mpthree", "Pear Desktop"):
     assert name.lower() not in outside.lower(), name
 
 matrix = build.DATA["matrix"]
 rows = [row for group in matrix["groups"] for row in group["rows"]]
 assert len(rows) == matrix["total"]
-sources = {(cell["app"], cell["feature"]): cell["answer"] for cell in json.loads((build.HERE / "comparison-sources.json").read_text())["cells"]}
+sources = {(cell["app"], cell["feature"]): cell["answer"] for cell in json.loads((build.HERE / "comparison-sources.json").read_text(encoding="utf-8"))["cells"]}
 for row in rows:
     assert len(row["cells"]) == len(matrix["apps"]), row["label"]
     for name, state in zip(matrix["apps"], row["cells"], strict=True):
@@ -68,12 +71,39 @@ split = release_notes.render("v1.0.0", ["Nuvo-1.0.0-linux-x86_64.AppImage", "Nuv
 assert split.index("## Install") < split.index("\n## По-русски\n") < split.index("\n## All changes\n") < split.index("\n### New\n"), split
 assert "## Install" not in split.split("Lead.")[0] and "####" not in split, split
 
-bug = (build.ROOT / ".github/ISSUE_TEMPLATE/bug.yml").read_text()
+bug = (build.ROOT / ".github/ISSUE_TEMPLATE/bug.yml").read_text(encoding="utf-8")
 assert f"placeholder: {build.DATA['version']}" in bug
-for page in ("SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "DESIGN-NOTES.md", ".github/SUPPORT.md"):
-    text = (build.ROOT / page).read_text()
-    for reference in re.findall(r'(?:srcset|src)="([^"h][^"]+)"', text):
-        assert (build.ROOT / page).parent.joinpath(reference).resolve().exists(), (page, reference)
+for heading in (
+    "# Security policy",
+    "# Contributing",
+    "# Code of conduct",
+    "# Design notes",
+    "# Getting help",
+    "# Changelog",
+    "# Android port",
+    "# Modificaciones recientes de Android",
+    "# Maintainer notes",
+    "# Pull request template",
+    "# Android",
+    "# Nuvo panel widgets",
+    "# Release notes template source",
+):
+    assert heading in readme, heading
+version = build.DATA["version"]
+release = re.search(rf"(?ms)^## {re.escape(version)}\s*$\n(.*?)(?=^## |\Z)", readme)
+assert release and release.group(1).strip(), version
+markdown_files = set()
+excluded_directories = {".git", "node_modules", "target", "dist", "dist-electron"}
+for current, directories, filenames in os.walk(build.ROOT):
+    directories[:] = [name for name in directories if name not in excluded_directories]
+    for filename in filenames:
+        if filename.lower().endswith(".md"):
+            markdown_files.add((Path(current) / filename).relative_to(build.ROOT).as_posix())
+assert markdown_files == {"README.md"}, markdown_files
+assert not (build.ROOT / ".github/SUPPORT.md").exists()
+assert not (build.ROOT / ".github/PULL_REQUEST_TEMPLATE.md").exists()
+assert not (build.ROOT / "android/README.md").exists()
+assert not (build.ROOT / "desktop/README.md").exists()
 
 social = (build.HERE / "social.png").read_bytes()
 assert social[:8] == b"\x89PNG\r\n\x1a\n" and social[16:24] == (1280).to_bytes(4, "big") + (640).to_bytes(4, "big")

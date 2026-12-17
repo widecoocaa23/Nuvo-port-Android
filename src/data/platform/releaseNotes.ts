@@ -1,4 +1,4 @@
-import changelog from "../../../CHANGELOG.md?raw";
+import changelog from "../../../.github/readme/changelog.txt?raw";
 
 const TRANSLATION_HEADINGS: Record<string, string> = { ru: "### По-русски" };
 
