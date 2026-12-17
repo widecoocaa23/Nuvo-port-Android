@@ -196,6 +196,7 @@ declare global {
     nuvoShell?: NuvoShell;
     /** Native hosts set this before loading the renderer; desktop keeps the private Electron scheme. */
     nuvoRuntime?: {
+      platform?: string;
       coreBaseUrl?: string;
     };
   }

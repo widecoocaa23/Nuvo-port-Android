@@ -103,7 +103,49 @@ pub fn parse_file(name: &str, bytes: &[u8]) -> Result<Vec<Parsed>, ParseError> {
     })
 }
 
-pub fn csv_records(text: &str) -> Result<Vec<Vec<String>>, ParseError> {
+fn csv_delimiter(text: &str) -> char {
+    let mut counts = [0usize; 3];
+    let mut quoted = false;
+    let mut field_start = true;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if quoted {
+            if c == '"' {
+                if chars.peek() == Some(&'"') {
+                    chars.next();
+                } else {
+                    quoted = false;
+                }
+            }
+            continue;
+        }
+        match c {
+            '"' if field_start => quoted = true,
+            '\r' | '\n' => break,
+            ',' => {
+                counts[0] += 1;
+                field_start = true;
+            }
+            ';' => {
+                counts[1] += 1;
+                field_start = true;
+            }
+            '\t' => {
+                counts[2] += 1;
+                field_start = true;
+            }
+            _ => field_start = false,
+        }
+    }
+    [',', ';', '\t']
+        .into_iter()
+        .enumerate()
+        .max_by_key(|(index, _)| counts[*index])
+        .filter(|(index, _)| counts[*index] > 0)
+        .map_or(',', |(_, delimiter)| delimiter)
+}
+
+fn csv_records_with_delimiter(text: &str, delimiter: char) -> Result<Vec<Vec<String>>, ParseError> {
     let (mut records, mut record, mut field) = (Vec::new(), Vec::new(), String::new());
     let (mut quoted, mut chars) = (false, text.chars().peekable());
     while let Some(c) = chars.next() {
@@ -118,7 +160,7 @@ pub fn csv_records(text: &str) -> Result<Vec<Vec<String>>, ParseError> {
             (true, '"') => quoted = false,
             (true, c) => field.push(c),
             (false, '"') if field.is_empty() => quoted = true,
-            (false, ',') => record.push(std::mem::take(&mut field)),
+            (false, c) if c == delimiter => record.push(std::mem::take(&mut field)),
             (false, '\r') => if chars.peek() != Some(&'\n') && chars.peek() != Some(&'\r') {
                 record.push(std::mem::take(&mut field));
                 records.push(std::mem::take(&mut record));
@@ -139,6 +181,10 @@ pub fn csv_records(text: &str) -> Result<Vec<Vec<String>>, ParseError> {
         return Err(ParseError::TooManyRows);
     }
     Ok(records)
+}
+
+pub fn csv_records(text: &str) -> Result<Vec<Vec<String>>, ParseError> {
+    csv_records_with_delimiter(text, ',')
 }
 
 // The whole string plus each part, so an artist with a comma in the name still matches
@@ -180,7 +226,7 @@ fn duration_ms(text: &str) -> Option<i64> {
 
 pub fn parse_csv(label: &str, text: &str) -> Result<Vec<Parsed>, ParseError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let mut records = csv_records(text)?.into_iter();
+    let mut records = csv_records_with_delimiter(text, csv_delimiter(text))?.into_iter();
     let header: Vec<String> = records.next().ok_or_else(|| unreadable("the CSV is empty"))?.iter().map(|h| h.trim().to_lowercase()).collect();
     let column = |aliases: &[&str]| header.iter().position(|h| aliases.contains(&h.as_str()));
     let Some(title) = column(&["track name", "name", "title"]) else {
@@ -211,7 +257,7 @@ pub fn parse_csv(label: &str, text: &str) -> Result<Vec<Parsed>, ParseError> {
         }
     }
     if lists.is_empty() {
-        lists.push(Parsed { source_kind: "spotify-csv", label: label.to_string(), liked: false, rows: Vec::new() });
+        return Err(unreadable("the CSV contains no tracks"));
     }
     Ok(lists)
 }
@@ -455,6 +501,9 @@ pub fn parse_txt(label: &str, text: &str) -> Result<Parsed, ParseError> {
             let (artists, title) = artist_and_title(line);
             rows.push(SourceRow { title, artists, ..Default::default() });
         }
+    }
+    if rows.is_empty() {
+        return Err(unreadable("the text file contains no tracks"));
     }
     Ok(Parsed { source_kind: "txt", label: label.to_string(), liked: false, rows })
 }

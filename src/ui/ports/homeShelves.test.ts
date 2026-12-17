@@ -11,9 +11,10 @@ const mocks = vi.hoisted(() => ({
   ],
   cached: new Set(["c1", "c2", "c3", "s2"]),
   local: [{ id: `local:${"a".repeat(32)}`, title: "Mine" }],
+  radio: vi.fn(async (id: string) => (id === "b" ? mocks.found : [])),
 }));
 vi.mock("@/engine", () => ({
-  catalog: () => ({ searchFiltered: async () => mocks.found, radio: async (id: string) => (id === "b" ? mocks.found : []) }),
+  catalog: () => ({ searchFiltered: async () => mocks.found, radio: mocks.radio }),
   player: () => ({}),
 }));
 vi.mock("@/engine/adapters", () => ({ createContinuation: vi.fn() }));
@@ -41,5 +42,10 @@ describe("offline Home material", () => {
 
   it("fills a genre shelf from the radio of the artist's top song, without compilations or long mixes", async () => {
     expect((await genreSongs("Adele")).map((track) => track.id)).toEqual(["b", "e"]);
+  });
+
+  it("uses a different search result as the radio seed when a genre shelf is refreshed", async () => {
+    await genreSongs("Adele", 1);
+    expect(mocks.radio).toHaveBeenLastCalledWith("e", { limit: 24 }, expect.any(AbortSignal));
   });
 });

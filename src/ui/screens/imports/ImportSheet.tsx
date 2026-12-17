@@ -293,7 +293,12 @@ export function ImportSheet({
                 accept={FILE_TYPES}
                 aria-hidden="true"
                 tabIndex={-1}
-                onChange={(event) => pickFile(event.target.files?.[0])}
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  const file = input.files?.[0];
+                  input.value = "";
+                  pickFile(file);
+                }}
               />
             </>
           ) : (

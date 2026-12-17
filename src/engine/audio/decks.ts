@@ -54,6 +54,7 @@ export const defaultPolicy: TransitionPolicy = (input) =>
 
 export interface DecksDeps {
   elements: [HTMLMediaElement, HTMLMediaElement];
+  directMediaPlayback?: boolean;
   createContext(): AudioContext | null;
   graph: Omit<GraphDeps, "sources"> & { sources?: GraphDeps["sources"] };
   cacheUrl(trackId: string): string;
@@ -145,7 +146,7 @@ export class DeckController implements DeckPort {
 
   constructor(private readonly deps: DecksDeps) {
     this.decks = deps.elements.map((element, index) => {
-      element.crossOrigin = "anonymous";
+      element.crossOrigin = deps.directMediaPlayback ? null : "anonymous";
       element.preload = "auto";
       const deck: Deck = { element, index: index as 0 | 1, token: -1, trackId: null, source: null };
       for (const type of ["playing", "pause", "waiting", "canplay", "seeked", "emptied", "timeupdate", "ended", "error", "durationchange"] as const) {
@@ -166,6 +167,7 @@ export class DeckController implements DeckPort {
   }
 
   private ensureGraph(): AudioGraph | null {
+    if (this.deps.directMediaPlayback) return null;
     if (this.graph || this.graphFailed) return this.graph;
     try {
       this.context = this.context ?? this.deps.createContext();

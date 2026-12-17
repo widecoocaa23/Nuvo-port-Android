@@ -79,3 +79,16 @@
     animation-timing-function: linear;
   }
 }
+
+@media (max-width: 640px) {
+  .layer {
+    align-items: end;
+    padding: env(safe-area-inset-top, 8px) 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .panel {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px);
+    overflow-y: auto;
+    border-radius: 22px;
+  }
+}

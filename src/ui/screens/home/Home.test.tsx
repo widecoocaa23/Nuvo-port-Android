@@ -230,6 +230,26 @@ describe("Home first run", () => {
     expect(order()).toEqual(["ui.home.genre.hiphop waiting", "ui.home.genre.rock", "ui.home.genre.electronic waiting"]);
   });
 
+  it("fetches a fresh radio pool when a genre shelf is refreshed", async () => {
+    mocks.homeMixes.mockResolvedValue([]);
+    let rockRequests = 0;
+    mocks.genreSongs.mockImplementation(async (query: string) => {
+      if (query === "Queen") {
+        rockRequests += 1;
+        return tracks(rockRequests === 1 ? "rock-old" : "rock-new", 6);
+      }
+      return tracks(query.split(" ")[0], 6);
+    });
+    await mount();
+
+    const rock = [...host.querySelectorAll<HTMLElement>("[data-shelf=genre]")].find((shelf) => shelf.getAttribute("aria-label") === "ui.home.genre.rock")!;
+    const before = [...rock.querySelectorAll<HTMLElement>("[data-song]")].map((row) => row.dataset.song);
+    await act(async () => rock.querySelector<HTMLButtonElement>("[data-refresh]")!.click());
+
+    expect(rockRequests).toBe(2);
+    expect([...rock.querySelectorAll<HTMLElement>("[data-song]")].map((row) => row.dataset.song)).not.toEqual(before);
+  });
+
   it("adds a shelf in the user's language first", () => {
     expect(starterGenres("ru")[0]).toEqual({ genre: "russian", query: "Звери" });
     expect(starterGenres("en").map((entry) => entry.genre)).toEqual(["pop", "hiphop", "rock", "electronic"]);

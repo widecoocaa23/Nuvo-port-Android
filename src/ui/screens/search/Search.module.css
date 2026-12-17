@@ -357,6 +357,38 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 640px) {
+  .lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .tablist {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tablist > [role="tab"] {
+    padding-inline: 8px;
+  }
+
+  .sourceButton {
+    margin-left: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .progress {
     animation: none;

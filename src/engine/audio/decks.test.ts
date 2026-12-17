@@ -22,6 +22,7 @@ function setup(
     elements?: [FakeElement, FakeElement];
     policy?: TransitionPolicy;
     crossfadeSeconds?: number;
+    directMediaPlayback?: boolean;
   } = {},
 ) {
   const context = options.context ?? new FakeContext();
@@ -30,6 +31,7 @@ function setup(
   const dropped: string[] = [];
   const decks = new DeckController({
     elements: elements as unknown as [HTMLMediaElement, HTMLMediaElement],
+    directMediaPlayback: options.directMediaPlayback,
     createContext: () => context as unknown as AudioContext,
     graph: {
       bands: BANDS,
@@ -81,6 +83,15 @@ async function playing(s: ReturnType<typeof setup>, url = "https://rr1.googlevid
 }
 
 describe("graph", () => {
+  it("plays remote media directly on Android without requiring CORS or a Web Audio graph", async () => {
+    const s = setup({ directMediaPlayback: true });
+
+    expect(s.elements.map((element) => element.crossOrigin)).toEqual([null, null]);
+    await playing(s, "https://rr1.googlevideo.com/audio");
+    expect(s.elements[0].paused).toBe(false);
+    expect(s.context.ofType("source")).toHaveLength(0);
+  });
+
   it("one graph: two decks into one bus, EQ in band order, closed reverb, master and analyser", async () => {
     const s = setup();
     await playing(s);

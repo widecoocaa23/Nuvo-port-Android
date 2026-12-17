@@ -238,7 +238,7 @@
       "link_placeholder": "Paste a link from Spotify, YouTube Music, SoundCloud, Apple Music, Deezer or Yandex Music",
       "likes_label": "SoundCloud username",
       "likes_placeholder": "@username",
-      "file_hint": "Exports from Spotify, Soundiiz, TuneMyMusic or Google Takeout, M3U, XSPF, CSV and TXT playlists, or a Nuvo playlist file. For Yandex Music, Zvuk, Apple Music, Deezer or Tidal, export with Soundiiz or TuneMyMusic first.",
+      "file_hint": "Exports from Spotify, Soundiiz, TuneMyMusic or Google Takeout, M3U, XSPF, CSV and TXT playlists, or a Nuvo playlist file. CSV files may use commas or semicolons. For Yandex Music, Zvuk, Apple Music, Deezer or Tidal, export with Soundiiz or TuneMyMusic first.",
       "choose_file": "Choose a file",
       "read": "Read",
       "cancel": "Cancel",
@@ -284,8 +284,8 @@
         "partial_spotify_one": "Spotify shows only the first {shown} song without an account. To get them all, import the playlist as a file.",
         "partial_spotify_other": "Spotify shows only the first {shown} songs without an account. To get them all, import the playlist as a file."
       },
-      "started_one": "The import has started. It keeps going in the background.",
-      "started_other": "{count} imports have started. They keep going in the background.",
+      "started_one": "The import is running in the background. Open the report to review matches; some songs need approval before they appear in your library.",
+      "started_other": "{count} imports are running in the background. Open a report to review matches; some songs need approval before they appear in your library.",
       "open_report": "Open report",
       "import_file_instead": "Import a file",
       "error": {

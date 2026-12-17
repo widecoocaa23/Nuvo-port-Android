@@ -89,6 +89,15 @@ describe("Field", () => {
     expect(covers().at(-1)).toBe("c10.jpg");
   });
 
+  it("keeps the cover glow beneath the active theme in both modes", () => {
+    usePageBackdropStore.setState({ coverUrl: "c1.jpg" });
+    for (const mode of ["dark", "light"] as const) {
+      look.current = { preset: "amber", mode };
+      mount(<Field />);
+      expect(host.querySelector("[data-theme-wash]")).not.toBeNull();
+    }
+  });
+
   it("leaves the canvas plain while cover glow is off or a calm screen is mounted", () => {
     usePageBackdropStore.setState({ coverUrl: "c1.jpg" });
     useCustomizationStore.setState({ coverGlow: false });

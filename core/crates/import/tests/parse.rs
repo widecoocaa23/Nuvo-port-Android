@@ -63,6 +63,25 @@ fn exportify_csv_with_bom_crlf_reordered_and_unknown_columns() {
 }
 
 #[test]
+fn spotify_csv_with_semicolon_delimiter_parses_quoted_artists() {
+    let csv = "Track Name;Artist Name(s);Album Name\r\n\
+               \"Song; live\";\"Artist One, Artist Two\";Album\r\n";
+    let parsed = parse_file("Mix.csv", csv.as_bytes()).unwrap();
+    assert_eq!(parsed[0].rows.len(), 1);
+    assert_eq!(parsed[0].rows[0].title, "Song; live");
+    assert_eq!(parsed[0].rows[0].artists, ["Artist One, Artist Two", "Artist One", "Artist Two"]);
+    assert_eq!(parsed[0].rows[0].album.as_deref(), Some("Album"));
+}
+
+#[test]
+fn spotify_csv_with_headers_but_no_tracks_is_rejected() {
+    assert!(matches!(
+        parse_file("Mix.csv", b"Track Name,Artist Name(s)\n"),
+        Err(ParseError::Unreadable(_))
+    ));
+}
+
+#[test]
 fn spotify_privacy_export_library_and_playlists() {
     let library = json!({"tracks": [{"artist": "Daft Punk", "album": "Discovery", "track": "Digital Love", "uri": "spotify:track:x"}, {"artist": "x"}]});
     let parsed = parse_file("YourLibrary.json", library.to_string().as_bytes()).unwrap();
@@ -277,6 +296,13 @@ fn text_lists_artist_dash_title() {
         ]
     );
     assert_eq!(parsed[0].rows[3].track.as_ref().unwrap()["id"], "dQw4w9WgXcQ");
+}
+
+#[test]
+fn text_without_recognized_tracks_is_rejected() {
+    for text in ["", "# playlist\n\n", "https://open.spotify.com/track/example\n"] {
+        assert!(matches!(parse_file("empty.txt", text.as_bytes()), Err(ParseError::Unreadable(_))));
+    }
 }
 
 #[test]

@@ -6,7 +6,10 @@ Nuvo's Android app uses Capacitor to host the existing React interface. The nati
 
 - The Android core has been built for `arm64-v8a` and `x86_64`.
 - Debug and release APK builds have succeeded. The debug APK is signed with the Android debug key; the release APK is unsigned.
-- A connected Xiaomi device was detected, but installation was canceled on the device. Launching the app therefore failed because it was not installed.
+- The debug APK has been installed successfully on the connected Android device.
+- Capacitor's native HTTP fetch patch is enabled so Android catalog searches are not blocked by WebView CORS.
+- Android artwork uses native HTTP for the existing allowlisted image CDNs, then displays the result through a local blob URL.
+- Android plays media elements directly without Web Audio or cross-origin mode, avoiding WebView CORS failures on remote audio streams.
 - Android support is not yet feature-complete; see [Known limitations](#known-limitations).
 
 ## Build on Windows
@@ -71,6 +74,7 @@ On Xiaomi devices, if installation is blocked or canceled, check **Settings → 
 - Music import still needs Android document-picker (SAF) support.
 - Background playback needs an Android foreground media service and lock-screen controls.
 - The Android YouTube worker is not implemented.
+- Android's direct playback path does not support Web Audio effects, spectrum analysis, or gapless/crossfade transitions.
 - The master key is stored in app-private storage, not Android Keystore.
 
 The Android host and core build are in place, but these gaps mean the port should not yet be considered feature-complete or production-ready.

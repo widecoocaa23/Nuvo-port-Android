@@ -306,6 +306,29 @@
   }
 }
 
+@media (max-width: 640px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ranges {
+    width: 100%;
+    flex: none;
+    gap: 4px;
+  }
+
+  .ranges > button {
+    padding-inline: 10px;
+  }
+
+  .barEnd {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 .ticks {
   display: flex;
   margin-top: 6px;

@@ -73,13 +73,14 @@ export function playSongs(tracks: Track[], startAt: number, context: string): vo
   player().playList(tracks, { startAt, context });
 }
 
-export async function genreSongs(artist: string): Promise<Track[]> {
+export async function genreSongs(artist: string, seedIndex = 0): Promise<Track[]> {
   const signal = AbortSignal.timeout(GENRE_WAIT_MS);
   const single = (track: Track) => !COMPILATION.test(`${track.title} ${track.artists}`) && track.durationMs < LONGEST_SONG_MS;
   try {
     const top = (await catalog().searchFiltered(artist, "songs", signal)).filter(single);
-    if (!top[0]) return [];
-    const radio = (await catalog().radio(top[0].id, { limit: GENRE_SONGS }, signal)).filter(single);
+    if (!top.length) return [];
+    const seed = top[Math.max(0, Math.trunc(seedIndex)) % top.length];
+    const radio = (await catalog().radio(seed.id, { limit: GENRE_SONGS }, signal)).filter(single);
     return radio.length > 0 ? radio : top.slice(0, GENRE_SONGS);
   } catch {
     return [];

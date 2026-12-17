@@ -27,6 +27,8 @@ export function TopBar(): JSX.Element {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const openSettings = useModalStore((state) => state.openSettings);
+  const openSearch = useModalStore((state) => state.openSearch);
+  const closeSearch = useModalStore((state) => state.closeSearch);
   const settingsOpen = useModalStore((state) => state.settingsOpen);
   const searchOpen = useModalStore((state) => state.searchOpen);
   const { sections, pins, active, go } = useNav();
@@ -105,7 +107,7 @@ export function TopBar(): JSX.Element {
   }
 
   return (
-    <header ref={header} className={styles.bar} data-window-drag>
+    <header ref={header} className={styles.bar} data-window-drag data-search-open={searchOpen ? "" : undefined}>
       <div className={styles.start}>
         <a href="#/" className={styles.mark} aria-label="Nuvo" data-no-window-drag onClick={(event) => go(event, "/")}>
           <Icon name="nuvo-mark" size={24} />
@@ -127,6 +129,16 @@ export function TopBar(): JSX.Element {
             </Tooltip>
           ))}
         </nav>
+        <button
+          type="button"
+          className={`${styles.item} ${styles.mobileSearch}`}
+          aria-label={t("ui.nav.search")}
+          aria-expanded={searchOpen}
+          data-no-window-drag
+          onClick={searchOpen ? closeSearch : openSearch}
+        >
+          <Icon name={searchOpen ? "close" : "rail-search"} size={24} />
+        </button>
         {pins.length > 0 ? (
           <nav aria-label={t("ui.nav.pinned")} className={`${styles.group} ${styles.tray} ${styles.pins}`} data-no-window-drag onKeyDown={onKeyDown}>
             {pins.map((pin) => (
@@ -153,7 +165,7 @@ export function TopBar(): JSX.Element {
           </button>
         ) : null}
       </div>
-      <div className={styles.middle}>
+      <div className={styles.middle} data-open={searchOpen ? "" : undefined}>
         <PaletteField />
       </div>
       <div className={styles.end}>

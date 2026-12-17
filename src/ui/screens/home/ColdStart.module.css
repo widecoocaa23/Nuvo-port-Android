@@ -18,7 +18,7 @@
   margin-top: 18px;
 }
 
-/* each line wraps only between whole parts, so a source never drops to a line of its own */
+/* Keep source chips intact while allowing the group to wrap on narrow screens. */
 .line {
   display: flex;
   flex-wrap: wrap;
@@ -36,6 +36,9 @@
 
 .sources {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   gap: 6px;
 }
 
@@ -81,6 +84,16 @@
   margin: 22px 0 0;
   color: var(--n-ink-3);
   font: var(--n-type-caption);
+}
+
+@media (max-width: 640px) {
+  .bring {
+    padding-block: 36px 28px;
+  }
+
+  .title {
+    font-size: clamp(32px, 9vw, 40px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -92,8 +92,8 @@ function Backdrop({ src, dark, blur, dim, tall }: { src: string; dark: boolean; 
     window.setTimeout(() => setStack((now) => now.filter((kept) => kept.generation >= layer.generation)), FADE_MS + 60);
   };
 
-  // the cover's colour is mixed into the theme's own field, so every preset still shows under the glow
-  const tint = foot ? `color-mix(in oklab, rgb(${foot.join(" ")}) ${dark ? 40 : 30}%, var(--n-deep))` : undefined;
+  // Keep the cover tint subtle so the selected preset remains the dominant background colour.
+  const tint = foot ? `color-mix(in oklab, rgb(${foot.join(" ")}) 12%, var(--n-deep))` : undefined;
   const filter = `blur(${blur}px) saturate(${dark ? 130 : 170}%)`;
 
   return (
@@ -111,7 +111,7 @@ function Backdrop({ src, dark, blur, dim, tall }: { src: string; dark: boolean; 
         ))}
         {dark && dim > 0 ? <div className={styles.dim} style={{ opacity: dim }} /> : null}
       </div>
-      {dark ? null : <div className={styles.veil} />}
+      <div className={styles.veil} data-theme-wash="" />
     </div>
   );
 }

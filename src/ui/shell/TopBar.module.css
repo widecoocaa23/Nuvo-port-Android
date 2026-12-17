@@ -75,6 +75,10 @@
   margin-inline-start: 8px;
 }
 
+.mobileSearch {
+  display: none;
+}
+
 .item {
   position: relative;
   display: grid;
@@ -208,5 +212,75 @@
   .back:active,
   .back:hover > svg {
     transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .bar {
+    inset-inline: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 8px 0;
+  }
+
+  .start {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .mark {
+    width: 36px;
+    height: 36px;
+    margin-inline-end: 2px;
+  }
+
+  .group {
+    gap: 0;
+  }
+
+  .middle,
+  .pins,
+  .end :global([data-window-controls]),
+  .end .rule {
+    display: none;
+  }
+
+  .bar[data-search-open] .middle {
+    position: absolute;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    right: 48px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0;
+    z-index: 1;
+  }
+
+  .mobileSearch {
+    display: grid;
+  }
+
+  .bar[data-search-open] .mobileSearch {
+    position: absolute;
+    top: calc(66px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    z-index: 2;
+    background: var(--n-tray);
+  }
+
+  .end .tray {
+    gap: 0;
+  }
+
+  .back {
+    width: 36px;
+    justify-content: center;
+    margin-inline-start: 2px;
+    padding: 0;
+  }
+
+  .back > span {
+    display: none;
   }
 }

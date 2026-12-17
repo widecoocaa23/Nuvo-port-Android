@@ -216,6 +216,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       className={styles.shell}
       data-edge={edgeToEdge ? "" : undefined}
       data-nav={side ? "side" : "top"}
+      data-search-open={modal.searchOpen ? "" : undefined}
       style={side ? ({ "--rail-space": `${space}px` } as CSSProperties) : undefined}
       onScroll={pinWindow}
     >

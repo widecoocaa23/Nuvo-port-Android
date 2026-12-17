@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { contrastRatio } from "@/data/color/contrast";
 import { CORE_BASE_URL } from "@/data/core/request";
+import { fetchAndroidCoverBlob } from "./android";
 import { coverUrl } from "./coverUrl";
 
 export interface CoverColors {
@@ -157,18 +158,29 @@ export function createCoverColors(read: PixelReader) {
 
 // Daemon covers are readable because the bridge echoes the page origin
 export async function readCoverPixels(url: string): Promise<Uint8ClampedArray> {
+  let objectUrl: string | null = null;
+  let imageUrl = coverUrl(CORE_BASE_URL, url, SAMPLE_PX, 1);
+  if (window.nuvoRuntime?.platform === "android" && !url.startsWith("data:")) {
+    objectUrl = URL.createObjectURL(await fetchAndroidCoverBlob(imageUrl || url));
+    imageUrl = objectUrl;
+  }
+
   const image = new Image();
-  image.crossOrigin = "anonymous";
+  if (!objectUrl) image.crossOrigin = "anonymous";
   image.decoding = "async";
-  image.src = coverUrl(CORE_BASE_URL, url, SAMPLE_PX, 1);
-  await image.decode();
-  const canvas = document.createElement("canvas");
-  canvas.width = SAMPLE_PX;
-  canvas.height = SAMPLE_PX;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("canvas 2d context unavailable");
-  context.drawImage(image, 0, 0, SAMPLE_PX, SAMPLE_PX);
-  return context.getImageData(0, 0, SAMPLE_PX, SAMPLE_PX).data;
+  image.src = imageUrl;
+  try {
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = SAMPLE_PX;
+    canvas.height = SAMPLE_PX;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("canvas 2d context unavailable");
+    context.drawImage(image, 0, 0, SAMPLE_PX, SAMPLE_PX);
+    return context.getImageData(0, 0, SAMPLE_PX, SAMPLE_PX).data;
+  } finally {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export const { colorsFor, useCoverColors } = createCoverColors(readCoverPixels);

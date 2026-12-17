@@ -207,6 +207,28 @@ describe("Shell", () => {
     expect(host.querySelector("header [data-testid=palette-field]")).not.toBeNull();
   });
 
+  it("keeps search reachable from the compact top bar", () => {
+    mount("/");
+    const search = button("ui.nav.search");
+    expect(search).not.toBeNull();
+    act(() => search!.click());
+    expect(modal.openSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the search field when the compact top bar opens search", () => {
+    modal.searchOpen = true;
+    mount("/");
+    expect(host.querySelector(`.${styles.shell}[data-search-open]`)).not.toBeNull();
+    expect(host.querySelector('header[data-search-open] [data-open] [data-testid="palette-field"]')).not.toBeNull();
+  });
+
+  it("closes search from the compact top bar control", () => {
+    modal.searchOpen = true;
+    mount("/");
+    act(() => button("ui.nav.search")!.click());
+    expect(modal.closeSearch).toHaveBeenCalledTimes(1);
+  });
+
   it("puts the search field, settings and the window buttons in the top bar", () => {
     mount("/");
     expect(host.querySelector("header [data-testid=palette-field]")).not.toBeNull();

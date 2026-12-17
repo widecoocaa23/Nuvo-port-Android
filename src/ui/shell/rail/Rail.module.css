@@ -271,3 +271,51 @@
     animation: none;
   }
 }
+
+@media (max-width: 640px) {
+  .rail,
+  .rail[data-open] {
+    top: auto;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    width: auto;
+    height: 56px;
+    flex-direction: row;
+    padding: 4px 8px;
+  }
+
+  .mark,
+  .pins,
+  .glow,
+  .foot button:first-child {
+    display: none;
+  }
+
+  .list {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .group {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0;
+  }
+
+  .item,
+  .pins .item {
+    justify-content: center;
+    width: 40px;
+    height: 44px;
+    gap: 0;
+    padding: 0;
+  }
+
+  .foot {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}

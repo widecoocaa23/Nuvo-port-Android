@@ -99,10 +99,10 @@ export function StyleShelf(): JSX.Element | null {
 export function GenreShelf({ genre, query }: { genre: string; query: string }): JSX.Element | null {
   const { t } = useTranslation();
   const context = `home:genre:${genre}`;
-  const pool = useRef<Promise<Track[]> | null>(null);
+  const seed = useRef(0);
   const shelf = useShelf(context, async (shown, taken) => {
-    pool.current ??= genreSongs(query);
-    return freshFirst((await pool.current).filter(notIn(taken())), shown, SHELF_SIZE);
+    const candidates = await genreSongs(query, seed.current++);
+    return freshFirst(candidates.filter(notIn(taken())), shown, SHELF_SIZE);
   });
   const { songs } = shelf;
   if (!shelf.ready) return <ShelfPlaceholder name="genre" title={t(`ui.home.genre.${genre}`)} icon="album" size={STYLE_COVER} />;

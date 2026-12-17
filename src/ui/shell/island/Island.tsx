@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type JSX, type MouseEvent, type WheelEvent } from "react";
+import { fetchAndroidCoverBlob } from "@/data/covers/android";
 import { Button } from "../../components/Button";
 import { Cover } from "../../components/Cover";
 import { IconButton } from "../../components/IconButton";
@@ -71,8 +72,9 @@ function useCoverTint(url: string | undefined, light: boolean): string {
   useEffect(() => {
     if (!url) return;
     let live = true;
+    let imageUrl: string | null = null;
+    const android = window.nuvoRuntime?.platform === "android";
     const image = new Image();
-    image.crossOrigin = "anonymous";
     image.onload = () => {
       try {
         const canvas = document.createElement("canvas");
@@ -86,9 +88,23 @@ function useCoverTint(url: string | undefined, light: boolean): string {
         // a tainted canvas keeps the grey wash
       }
     };
-    image.src = coverSrc(url, TINT_PX, 1);
+    if (!android) image.crossOrigin = "anonymous";
+    const load = android
+      ? fetchAndroidCoverBlob(url).then((blob) => {
+          if (live) {
+            imageUrl = URL.createObjectURL(blob);
+            image.src = imageUrl;
+          }
+        })
+      : Promise.resolve().then(() => {
+          image.src = coverSrc(url, TINT_PX, 1);
+        });
+    void load.catch((error: unknown) => {
+      if (live && android) console.warn("[cover] Android island artwork failed", error);
+    });
     return () => {
       live = false;
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
     };
   }, [url, light, key]);
 

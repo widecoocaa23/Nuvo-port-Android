@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type JSX } from "react";
+import { fetchAndroidCoverBlob } from "@/data/covers/android";
 import { coverSrc } from "@/ui/ports/covers";
 import { DEFAULT_COVER_COLORS, colorsFor, isWindowVisible, onWindowVisibilityChange } from "@/ui/ports/karaokeBackdrop";
 import { RENDER_SCALE, shouldAnimate, stillBackground } from "./flow";
@@ -102,24 +103,41 @@ export function Backdrop({ cover, open, fps: ownFps, overlay, uniforms }: Backdr
   useEffect(() => {
     if (!webgl || !cover) return;
     let live = true;
+    let imageUrl: string | null = null;
     const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.src = coverSrc(cover, COVER_PX, 1);
-    image.decode().then(
-      () => {
-        const renderer = rendererRef.current;
-        if (!live || !renderer) return;
-        // a loop that is not running would draw a fade once and leave the old cover on screen
-        const shown = renderer.setCover(image, animateRef.current ? (overlay ? SKY_FADE_MS : COVER_FADE_MS) : 0);
-        renderer.draw(performance.now());
-        setShownCover(shown === false ? "" : cover);
-      },
-      () => {
-        if (live) setShownCover("");
-      },
-    );
+    const android = window.nuvoRuntime?.platform === "android";
+    if (!android) image.crossOrigin = "anonymous";
+    const load = android
+      ? fetchAndroidCoverBlob(cover).then((blob) => {
+          if (live) {
+            imageUrl = URL.createObjectURL(blob);
+            image.src = imageUrl;
+          }
+        })
+      : Promise.resolve().then(() => {
+          image.src = coverSrc(cover, COVER_PX, 1);
+        });
+    void load
+      .then(() => image.decode())
+      .then(
+        () => {
+          const renderer = rendererRef.current;
+          if (!live || !renderer) return;
+          // a loop that is not running would draw a fade once and leave the old cover on screen
+          const shown = renderer.setCover(image, animateRef.current ? (overlay ? SKY_FADE_MS : COVER_FADE_MS) : 0);
+          renderer.draw(performance.now());
+          setShownCover(shown === false ? "" : cover);
+        },
+        (error: unknown) => {
+          if (live) {
+            if (android) console.warn("[cover] Android backdrop artwork failed", error);
+            setShownCover("");
+          }
+        },
+      );
     return () => {
       live = false;
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
     };
   }, [cover, webgl, overlay]);
 

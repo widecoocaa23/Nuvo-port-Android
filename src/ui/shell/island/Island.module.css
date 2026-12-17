@@ -285,3 +285,61 @@
   flex: none;
   white-space: nowrap;
 }
+
+@media (max-width: 640px) {
+  .bar,
+  .bar[data-notice],
+  .bar[data-controls="side"],
+  .bar[data-controls="side"][data-notice] {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "now controls";
+    height: 64px;
+    border-radius: 16px;
+  }
+
+  :global([data-nav="side"]) .bar {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .now {
+    grid-area: now;
+    gap: 8px;
+    padding: 1px 8px 0 10px;
+  }
+
+  .now .rate {
+    display: none;
+  }
+
+  .open {
+    gap: 8px;
+  }
+
+  .title {
+    font-size: clamp(13px, 4vw, 16px);
+  }
+
+  .artist {
+    font-size: 12px;
+  }
+
+  .centre,
+  .bar[data-controls="side"] .centre {
+    position: relative;
+    inset: auto;
+    grid-area: controls;
+    justify-content: flex-end;
+    padding: 0 6px;
+  }
+
+  .transport {
+    gap: 0;
+  }
+
+  .actions {
+    display: none;
+  }
+}

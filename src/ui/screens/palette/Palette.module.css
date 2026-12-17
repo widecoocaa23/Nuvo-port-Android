@@ -395,3 +395,15 @@
     animation-name: fade-out;
   }
 }
+
+@media (max-width: 640px) {
+  .field[data-open] {
+    background: color-mix(in srgb, var(--n-deep) 84%, transparent);
+  }
+
+  .panel {
+    background: color-mix(in srgb, var(--n-deep) 88%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+}

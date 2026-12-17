@@ -91,6 +91,7 @@ export function fullyCachedCheck(
 
 export function bootEngine(deps: BootDeps): Booted {
   const shared = devAudio();
+  const directMediaPlayback = window.nuvoRuntime?.platform === "android";
   const elements = (shared.elements ??= [new Audio(), new Audio()]);
   const daemon = createDaemonClient(CORE_BASE_URL);
   const random = seededRandom(Date.now() >>> 0);
@@ -107,6 +108,7 @@ export function bootEngine(deps: BootDeps): Booted {
   });
   const decks = new DeckController({
     elements,
+    directMediaPlayback,
     createContext: () => {
       try {
         if (!shared.context || shared.context.state === "closed") shared.context = new AudioContext({ latencyHint: "playback" });

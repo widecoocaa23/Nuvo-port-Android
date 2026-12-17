@@ -82,7 +82,10 @@ if (rootElement) {
   void (async () => {
     if (Capacitor.isNativePlatform()) {
       const runtime = await NativeRuntime.getRuntime();
-      window.nuvoRuntime = { coreBaseUrl: runtime.coreBaseUrl ?? undefined };
+      window.nuvoRuntime = {
+        platform: runtime.platform,
+        coreBaseUrl: runtime.coreBaseUrl ?? undefined,
+      };
     }
     const boot = location.hash.startsWith("#/notch") ? notchWindow : location.hash.startsWith("#/pocket") ? pocketWindow : mainWindow;
     const root = await boot();

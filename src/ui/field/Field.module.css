@@ -65,7 +65,11 @@
 .veil {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--n-field) 40%, transparent);
+  background: color-mix(in srgb, var(--n-deep) 86%, transparent);
+}
+
+.field[data-mode="light"] .veil {
+  background: color-mix(in srgb, var(--n-field) 86%, transparent);
 }
 
 .wallpaper {
