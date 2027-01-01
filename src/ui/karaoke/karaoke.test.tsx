@@ -232,7 +232,7 @@ describe("karaoke view", () => {
     lyricsStatus = "ready";
     const view = mount(<Karaoke onClose={() => undefined} />);
     const labels = [...view.host.querySelectorAll("header button")].map((button) => button.getAttribute("aria-label"));
-    expect(labels).toEqual(["ui.karaoke.close", "ui.window.minimize", "ui.window.maximize", "ui.window.close"]);
+    expect(labels).toEqual(["ui.karaoke.close", "ui.karaoke.more", "ui.window.minimize", "ui.window.maximize", "ui.window.close"]);
     const tools = view.host.querySelector("[data-tools]")!;
     expect(tools.textContent).not.toMatch(/lrclib/i);
     for (const label of ["ui.karaoke.earlier", "ui.karaoke.offset", "ui.karaoke.later"]) {

@@ -27,8 +27,28 @@ const mocks = vi.hoisted(() => ({
 }));
 
 const frame = vi.hoisted(() => ({ mac: false }));
+const androidBack = vi.hoisted(() => ({
+  platform: "web",
+  handler: null as (() => void) | null,
+  addListener: vi.fn(),
+  exitApp: vi.fn(),
+}));
 
 import { useToastStore } from "../feedback/toastStore";
+vi.mock("@capacitor/core", () => ({ Capacitor: { getPlatform: () => androidBack.platform } }));
+vi.mock("@capacitor/app", () => ({
+  App: {
+    addListener: (_event: string, handler: () => void) => {
+      androidBack.addListener(_event);
+      androidBack.handler = handler;
+      return Promise.resolve({ remove: () => Promise.resolve() });
+    },
+    exitApp: () => {
+      androidBack.exitApp();
+      return Promise.resolve();
+    },
+  },
+}));
 vi.mock("../ports/navigation", () => ({
   get nativeFrame() {
     return frame.mac;
@@ -93,6 +113,10 @@ beforeEach(() => {
   modal.openSettings.mockClear();
   modal.searchOpen = false;
   player.fullscreen = false;
+  androidBack.platform = "web";
+  androidBack.handler = null;
+  androidBack.addListener.mockClear();
+  androidBack.exitApp.mockClear();
 });
 
 afterEach(() => {
@@ -110,7 +134,7 @@ function mount(path: string, children: ReactNode = <p>page</p>) {
   );
 }
 
-const navLinks = () => [...host.querySelectorAll<HTMLAnchorElement>('nav[aria-label="ui.nav.label"] a')];
+const navLinks = () => [...host.querySelectorAll<HTMLAnchorElement>('nav[aria-label="ui.nav.label"]:not([data-mobile-nav]) a')];
 const button = (label: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
 const settingsButton = () => host.querySelector<HTMLButtonElement>('header button[aria-label="ui.nav.settings"]')!;
 
@@ -137,6 +161,22 @@ describe("Shell", () => {
     expect(where()).toBe("/library");
   });
 
+  it("returns to Home on Android Back and exits only on the next press", async () => {
+    androidBack.platform = "android";
+    mount("/stats/history", <Where />);
+    await act(async () => Promise.resolve());
+
+    expect(androidBack.addListener).toHaveBeenCalledWith("backButton");
+    expect(androidBack.handler).not.toBeNull();
+    act(() => androidBack.handler?.());
+    expect(where()).toBe("/");
+    expect(androidBack.exitApp).not.toHaveBeenCalled();
+
+    await act(async () => Promise.resolve());
+    act(() => androidBack.handler?.());
+    expect(androidBack.exitApp).toHaveBeenCalledTimes(1);
+  });
+
   it("opens a shared link in search, whether it opened Nuvo or arrives while it runs", () => {
     deliverShareLink("EAABcold");
     mount("/", <Where />);
@@ -150,6 +190,16 @@ describe("Shell", () => {
     const links = navLinks();
     expect(links.map((link) => link.getAttribute("aria-label"))).toEqual(["ui.nav.home", "ui.nav.library", "ui.nav.stats", "ui.nav.recognize"]);
     expect(links.map((link) => link.getAttribute("aria-current"))).toEqual([null, "page", null, null]);
+  });
+
+  it("shows labeled mobile section tabs, highlights nested sections, and navigates to their destinations", () => {
+    mount("/stats/history", <Where />);
+    const tabs = host.querySelectorAll<HTMLAnchorElement>("[data-mobile-nav] a");
+    expect([...tabs].map((tab) => tab.textContent)).toEqual(["ui.nav.home", "ui.nav.library", "ui.nav.stats", "ui.nav.recognize"]);
+    expect([...tabs].map((tab) => tab.getAttribute("aria-current"))).toEqual([null, null, "page", null]);
+    act(() => tabs[1].click());
+    expect(where()).toBe("/library");
+    expect([...host.querySelectorAll("[data-mobile-nav] a")].map((tab) => tab.getAttribute("aria-current"))).toEqual([null, "page", null, null]);
   });
 
   it("lists the pinned lists after the sections, bar pins first, then Home pins not already there", () => {

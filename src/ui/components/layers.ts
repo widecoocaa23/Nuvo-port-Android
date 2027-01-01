@@ -6,14 +6,19 @@ const stack: { onEscape: () => void }[] = [];
 
 function onKeyDown(event: KeyboardEvent): void {
   if (event.key !== "Escape" || isEscapeGuarded()) return;
-  const top = stack[stack.length - 1];
-  if (!top) return;
+  if (!dismissTopLayer()) return;
   event.preventDefault();
-  top.onEscape();
 }
 
 export function hasOpenLayer(): boolean {
   return stack.length > 0;
+}
+
+export function dismissTopLayer(): boolean {
+  const top = stack[stack.length - 1];
+  if (!top) return false;
+  top.onEscape();
+  return true;
 }
 
 export function pushLayer(onEscape: () => void): () => void {

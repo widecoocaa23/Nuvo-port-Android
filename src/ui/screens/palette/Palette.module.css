@@ -401,6 +401,10 @@
     background: color-mix(in srgb, var(--n-deep) 84%, transparent);
   }
 
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .panel {
     background: color-mix(in srgb, var(--n-deep) 88%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);

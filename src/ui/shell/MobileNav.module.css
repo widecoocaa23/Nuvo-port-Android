@@ -1,0 +1,48 @@
+.nav {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .nav {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    box-sizing: border-box;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--n-hair);
+    background: color-mix(in srgb, var(--n-deep) 88%, transparent);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  .item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    height: 52px;
+    border-radius: 12px;
+    color: var(--n-ink-3);
+    font: 500 10px/13px var(--n-font);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item[aria-current="page"] {
+    color: var(--n-ink);
+  }
+
+  .item:focus-visible {
+    outline: 2px solid var(--n-focus-halo);
+    outline-offset: -2px;
+  }
+}

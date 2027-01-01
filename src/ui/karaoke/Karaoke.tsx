@@ -12,6 +12,8 @@ import { lyricsCommands, lyricsErrorText, useLyrics, versionLabel } from "../por
 import { canMinimizeWindow, closeWindow, minimizeWindow, toggleMaximizeWindow, useWindowState } from "../ports/navigation";
 import { isRadioContext, nextRepeatMode, playerEngine, toVolumeGain, toVolumeLevel, usePlayerStore } from "../ports/player";
 import { ArtistLinks } from "../shell/ArtistLinks";
+import { useShellStore } from "../shell/shellStore";
+import { shareItemOf, useShareSheet } from "../sheets/ShareSheet";
 import { formatTime } from "../shell/island/Scrubber";
 import { CoverControl } from "./CoverControl";
 import { Backdrop } from "./backdrop/Backdrop";
@@ -485,6 +487,21 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
   const headerRef = useRef<HTMLElement>(null);
   const onLuma = useSceneInk(rootRef, columnRef, headerRef, stageOn && !editing, `${track?.id ?? ""}:${liked}`);
   const [hint, setHint] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const setQueueOpen = useShellStore((state) => state.setQueueOpen);
+  const contextName =
+    track?.album?.title ??
+    (player.playbackContext && !/^(playlist|album|artist|radio|search):/.test(player.playbackContext) ? player.playbackContext : null) ??
+    track?.artists ??
+    "";
+  const openQueue = () => {
+    onClose();
+    window.setTimeout(() => setQueueOpen(true), 0);
+  };
+  const shareTrack = () => {
+    if (track) useShareSheet.getState().show("", [shareItemOf(track)]);
+  };
   const beforeDemo = useRef<Playback | null | undefined>(undefined);
   const choose = useCallback(
     (view: LookView) => {
@@ -569,6 +586,39 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       {visual.chosen ? null : <LookChoice light={lightLook} onChosen={choose} />}
       <header ref={headerRef} className={styles.top} data-window-drag data-hold="">
         <GlyphButton icon="chevron-down" label={t("ui.karaoke.close")} className={styles.close} onClick={onClose} />
+        <div className={styles.context}>
+          <span>{t("ui.karaoke.playing_from")}</span>
+          <strong>{contextName}</strong>
+        </div>
+        <button
+          ref={setMenuAnchor}
+          type="button"
+          aria-label={t("ui.karaoke.more")}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          className={styles.more}
+          onClick={() => setMenuOpen(true)}
+          data-no-window-drag
+        >
+          <Icon name="vertical-dots" size={24} />
+        </button>
+        {menuOpen ? (
+          <Menu
+            open={menuOpen}
+            anchor={menuAnchor}
+            onClose={() => setMenuOpen(false)}
+            className={styles.versionMenu}
+            items={[
+              { label: t("ui.links.share.title"), icon: "export" as const, onSelect: shareTrack },
+              { label: t("ui.island.queue"), icon: "queue" as const, onSelect: openQueue },
+              {
+                label: t(liked ? "ui.karaoke.unlike" : "ui.karaoke.like"),
+                icon: liked ? ("liked" as const) : ("like" as const),
+                onSelect: () => track && (liked ? unlike.mutate(track.id) : like.mutate(track)),
+              },
+            ]}
+          />
+        ) : null}
         <div className={styles.windowButtons} data-window-controls>
           <GlyphButton
             icon="window-minimize"
@@ -590,25 +640,30 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
       <div className={stageOn ? styles.stageZone : styles.zoneOff}>
         <section ref={columnRef} className={styles.left} onClick={dropPointerFocus}>
           <CoverControl src={track?.coverUrl ?? ""} playing={playing} />
-          <h1 className={styles.title}>{track?.title ?? ""}</h1>
-          <p className={styles.artist}>{track ? <ArtistLinks track={track} focusable /> : null}</p>
-          {track ? (
-            <div className={styles.opinion} data-hold="">
-              <GlyphButton
-                icon="dislike"
-                label={t("ui.recs.dislike")}
-                hint={t("ui.recs.dislike_hint")}
-                className={styles.like}
-                onClick={() => songMenuNotInterested?.(track, "exact")}
-              />
-              <GlyphButton
-                icon={liked ? "liked" : "like"}
-                label={t(liked ? "ui.karaoke.unlike" : "ui.karaoke.like")}
-                className={styles.like}
-                onClick={() => (liked ? unlike.mutate(track.id) : like.mutate(track))}
-              />
+          <div className={styles.meta}>
+            <div className={styles.metaText}>
+              <h1 className={styles.title}>{track?.title ?? ""}</h1>
+              <p className={styles.artist}>{track ? <ArtistLinks track={track} focusable /> : null}</p>
             </div>
-          ) : null}
+            {track ? (
+              <div className={styles.opinion} data-hold="">
+                <GlyphButton
+                  icon="dislike"
+                  label={t("ui.recs.dislike")}
+                  hint={t("ui.recs.dislike_hint")}
+                  className={`${styles.like} ${styles.dislike}`}
+                  onClick={() => songMenuNotInterested?.(track, "exact")}
+                />
+                <GlyphButton
+                  icon={liked ? "check" : "add"}
+                  label={t(liked ? "ui.karaoke.unlike" : "ui.karaoke.like")}
+                  className={`${styles.like} ${styles.add}`}
+                  on={liked}
+                  onClick={() => (liked ? unlike.mutate(track.id) : like.mutate(track))}
+                />
+              </div>
+            ) : null}
+          </div>
           <Timeline fallbackMs={track?.durationMs ?? 0} />
           {transport}
           <div className={styles.volume} data-hold="">
@@ -635,6 +690,10 @@ export function Karaoke({ onClose }: { onClose(): void }): JSX.Element {
               onChange={(fraction) => setLevel(fraction)}
               onStep={(direction) => setLevel(level + direction * VOLUME_STEP)}
             />
+          </div>
+          <div className={styles.bottomRow} data-hold="">
+            <GlyphButton icon="export" label={t("ui.links.share.title")} className={styles.bottomButton} onClick={shareTrack} />
+            <GlyphButton icon="queue" label={t("ui.island.queue")} className={styles.bottomButton} onClick={openQueue} />
           </div>
         </section>
       </div>

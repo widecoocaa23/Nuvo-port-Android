@@ -827,6 +827,8 @@
     },
     "karaoke": {
       "close": "Close",
+      "playing_from": "Playing from",
+      "more": "More options",
       "earlier": "Show lyrics earlier",
       "instrumental": "Instrumental",
       "lyrics_tools": "Lyrics timing and look",

@@ -15,6 +15,9 @@ importers:
 
   .:
     dependencies:
+      '@capacitor/app':
+        specifier: 9.0.3
+        version: 9.0.3(@capacitor/core@9.2.0)
       electron-updater:
         specifier: 6.8.12
         version: 6.8.12(supports-color@7.2.0)
@@ -140,6 +143,11 @@ packages:
     resolution: {integrity: sha512-vhBUIK8FPp2fMJdCUMoaEKw6Rc775360Jvyn8rUaY8HlB+sEdToPu1WHThWjivF4Xne7MkQigsMoQU+cZD+53w==}
     peerDependencies:
       '@capacitor/core': ^9.2.0
+
+  '@capacitor/app@9.0.3':
+    resolution: {integrity: sha512-Ln9rf8k3gjJFNeSy7jReeytLGnZFM6OGvnl5Vh2UMV6o9pg/8ypHz6/yO5Mo6gfFpAZNhpgT5V+d0YthzJLW8w==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/cli@9.2.0':
     resolution: {integrity: sha512-/TOfn66hinspi23kd/7+aVCDsW2R/SJ/J4Dm+sdhLPHx7GFEYePxwf3/BWsDHmIYlKNPbbke7AaZiQDaV5uzag==}
@@ -2302,6 +2310,10 @@ snapshots:
   '@bufbuild/protobuf@2.16.0': {}
 
   '@capacitor/android@9.2.0(@capacitor/core@9.2.0)':
+    dependencies:
+      '@capacitor/core': 9.2.0
+
+  '@capacitor/app@9.0.3(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
 

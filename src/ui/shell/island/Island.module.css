@@ -300,7 +300,7 @@
     border-radius: 16px;
   }
 
-  :global([data-nav="side"]) .bar {
+  :global([data-nav]) .bar {
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 

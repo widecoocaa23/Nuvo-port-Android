@@ -240,6 +240,7 @@
 
   .middle,
   .pins,
+  .start > nav,
   .end :global([data-window-controls]),
   .end .rule {
     display: none;

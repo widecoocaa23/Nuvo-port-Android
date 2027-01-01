@@ -869,6 +869,8 @@
     },
     "karaoke": {
       "close": "Закрыть",
+      "playing_from": "Сейчас играет из",
+      "more": "Ещё",
       "earlier": "Показывать текст раньше",
       "instrumental": "Без слов",
       "lyrics_tools": "Тайминг и вид текста",

@@ -10,10 +10,12 @@ import {
   type ReactNode,
   type UIEvent,
 } from "react";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useShallow } from "zustand/react/shallow";
-import { hasOpenLayer, usePresence } from "../components/layers";
+import { dismissTopLayer, hasOpenLayer, usePresence } from "../components/layers";
 import { useScrollActivity } from "../components/useScrollActivity";
 import { Field } from "../field/Field";
 import { railSpace } from "../geometry";
@@ -54,6 +56,7 @@ import { TopBar } from "./TopBar";
 import { TourLayer } from "../tour/TourLayer";
 import { ProfilePicker } from "./profiles/ProfilePicker";
 import { useProfilesStore } from "../ports/profiles";
+import { MobileNav } from "./MobileNav";
 
 export interface ShellProps {
   children: ReactNode;
@@ -166,6 +169,48 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
     return true;
   }, [karaokeShown, queueOpen, modal.searchOpen, onEntityPage, navigate]);
 
+  const onAndroidBack = useCallback(() => {
+    if (dismissTopLayer()) return;
+    if (karaokeShown) {
+      leaveKaraoke();
+      return;
+    }
+    if (queueOpen) {
+      setQueueOpen(false);
+      return;
+    }
+    if (pathname !== "/") {
+      void navigate("/", { replace: true });
+      return;
+    }
+    void CapacitorApp.exitApp().catch((error: unknown) => {
+      console.error("[navigation] failed to exit Android app", error);
+    });
+  }, [karaokeShown, leaveKaraoke, navigate, pathname, queueOpen, setQueueOpen]);
+
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== "android") return;
+    let active = true;
+    let removeListener: (() => void) | undefined;
+    void CapacitorApp.addListener("backButton", onAndroidBack)
+      .then((listener) => {
+        const remove = () => {
+          void listener.remove().catch((error: unknown) => {
+            console.error("[navigation] failed to remove Android back listener", error);
+          });
+        };
+        if (active) removeListener = remove;
+        else remove();
+      })
+      .catch((error: unknown) => {
+        console.error("[navigation] failed to register Android back listener", error);
+      });
+    return () => {
+      active = false;
+      removeListener?.();
+    };
+  }, [onAndroidBack]);
+
   const { openSearch } = modal;
 
   const openRecognize = () => {
@@ -247,6 +292,7 @@ export function Shell({ children, overlays }: ShellProps): JSX.Element {
       <SourceSheetHost />
       <LyricsToolsHost />
       <TourLayer />
+      {gated || karaokeShown || studioPhase ? null : <MobileNav />}
       <KaraokeOverlay open={fullscreen} onClose={() => setFullscreen(false)} />
       {studioPhase ? <Studio phase={studioPhase} /> : null}
       {!fullscreen && onKaraokeRoute ? (

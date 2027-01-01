@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { pushLayer } from "./layers";
+import { dismissTopLayer, pushLayer } from "./layers";
 
 const guard = vi.hoisted(() => ({ held: false }));
 vi.mock("../ports/escape", () => ({ isEscapeGuarded: () => guard.held }));
@@ -46,5 +46,23 @@ describe("pushLayer", () => {
     escape();
     expect(onEscape).toHaveBeenCalledTimes(1);
     remove();
+  });
+
+  it("dismisses the top layer directly for native back navigation", () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const removeFirst = pushLayer(first);
+    const removeSecond = pushLayer(second);
+
+    expect(dismissTopLayer()).toBe(true);
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+
+    removeSecond();
+    expect(dismissTopLayer()).toBe(true);
+    expect(first).toHaveBeenCalledTimes(1);
+
+    removeFirst();
+    expect(dismissTopLayer()).toBe(false);
   });
 });
