@@ -7,6 +7,8 @@ import type { PlayerBootPorts } from "./playerBoot";
 
 interface NativeRuntimePlugin {
   getRuntime(): Promise<{ platform: string; coreBaseUrl: string }>;
+  setPlaybackActive(options: { active: boolean; title?: string; artist?: string; album?: string; artwork?: string; playing?: boolean; positionMs?: number; durationMs?: number }): Promise<void>;
+  addListener(event: string, cb: (data: { action: string; positionMs: number }) => void): Promise<unknown>;
 }
 
 const NativeRuntime = registerPlugin<NativeRuntimePlugin>("NuvoRuntime");
@@ -85,6 +87,8 @@ if (rootElement) {
       window.nuvoRuntime = {
         platform: runtime.platform,
         coreBaseUrl: runtime.coreBaseUrl ?? undefined,
+        setPlaybackActive: (options) => NativeRuntime.setPlaybackActive(options),
+        onMediaAction: (cb) => { void NativeRuntime.addListener("mediaAction", cb); },
       };
     }
     const boot = location.hash.startsWith("#/notch") ? notchWindow : location.hash.startsWith("#/pocket") ? pocketWindow : mainWindow;

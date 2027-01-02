@@ -198,6 +198,8 @@ declare global {
     nuvoRuntime?: {
       platform?: string;
       coreBaseUrl?: string;
+      setPlaybackActive?: (options: { active: boolean; title?: string; artist?: string; album?: string; artwork?: string; playing?: boolean; positionMs?: number; durationMs?: number }) => Promise<void>;
+      onMediaAction?: (cb: (data: { action: string; positionMs: number }) => void) => void;
     };
   }
 }

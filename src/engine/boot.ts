@@ -195,6 +195,49 @@ export function bootEngine(deps: BootDeps): Booted {
       })
     : null;
 
+  // Android freezes a backgrounded WebView unless a media-playback foreground
+  // service is running; without it the engine never sees the track end and
+  // playback stalls instead of advancing to the next song.
+  let playbackServiceKey = "";
+  let playbackStopTimer: ReturnType<typeof setTimeout> | null = null;
+  const syncPlaybackService = () => {
+    if (!directMediaPlayback) return;
+    const view = engine.getView();
+    const active = view.status === "playing" || view.status === "loading" || view.status === "paused";
+    const title = view.current?.track.title ?? "Nuvo";
+    const artist = view.current?.track.artists ?? "";
+    const album = view.current?.track.album?.title ?? "";
+    const artwork = view.current?.track.coverUrl ?? "";
+    const playing = view.status === "playing" || view.status === "loading";
+    const positionMs = Math.round(engine.livePositionMs());
+    const durationMs = Math.round(view.durationMs || view.current?.track.durationMs || 0);
+    if (active) {
+      if (playbackStopTimer) { clearTimeout(playbackStopTimer); playbackStopTimer = null; }
+      const key = `on:${title}:${artist}:${playing}:${Math.floor(positionMs/5000)}`;
+      if (key === playbackServiceKey) return;
+      playbackServiceKey = key;
+      void window.nuvoRuntime?.setPlaybackActive?.({ active: true, title, artist, album, artwork, playing, positionMs, durationMs }).catch(() => undefined);
+      return;
+    }
+    // Delay stopping: brief pauses between tracks must not tear the service
+    // down, because Android may refuse to restart it from the background.
+    if (playbackServiceKey === "off" || playbackStopTimer) return;
+    playbackStopTimer = setTimeout(() => {
+      playbackStopTimer = null;
+      playbackServiceKey = "off";
+      void window.nuvoRuntime?.setPlaybackActive?.({ active: false }).catch(() => undefined);
+    }, 60_000);
+  };
+  const unsubscribePlaybackService = engine.subscribe(syncPlaybackService);
+  syncPlaybackService();
+  window.nuvoRuntime?.onMediaAction?.(({ action, positionMs }) => {
+    if (action === "play") engine.play();
+    else if (action === "pause") engine.pause();
+    else if (action === "next") engine.next();
+    else if (action === "previous") engine.previous();
+    else if (action === "seek" && positionMs >= 0) engine.seekTo(positionMs);
+  });
+
   const statusListeners = new Set<(status: ReturnType<Engine["getView"]>["status"]) => void>();
   let lastStatus = engine.getView().status;
   const unsubscribeStatus = engine.subscribe((view) => {
@@ -296,6 +339,8 @@ export function bootEngine(deps: BootDeps): Booted {
     sender?.dispose();
     pool.dispose();
     unsubscribeStatus();
+    unsubscribePlaybackService();
+    void window.nuvoRuntime?.setPlaybackActive?.({ active: false }).catch(() => undefined);
     statusListeners.clear();
     output.dispose();
     unbindSession?.();

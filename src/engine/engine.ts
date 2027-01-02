@@ -1141,9 +1141,13 @@ export class Engine {
       case "timeupdate":
         this.onTimeUpdate(load, event);
         return;
-      case "ended":
-        if (this.durationMs > 0 && event.positionMs >= this.durationMs - NATURAL_END_WINDOW_MS) this.naturalEnd();
+      case "ended": {
+        // Trust the media element's own duration: track metadata can be longer
+        // than the actual stream, which would swallow the end and stall here.
+        const mediaDurationMs = event.durationMs > 0 ? event.durationMs : this.durationMs;
+        if (mediaDurationMs > 0 && event.positionMs >= mediaDurationMs - NATURAL_END_WINDOW_MS) this.naturalEnd();
         return;
+      }
       case "error": {
         const failure: { cause: TriggerCause; code?: number } =
           event.error?.httpStatus === 403 ? { cause: "http_403" } : { cause: "media_error", code: event.error?.code };

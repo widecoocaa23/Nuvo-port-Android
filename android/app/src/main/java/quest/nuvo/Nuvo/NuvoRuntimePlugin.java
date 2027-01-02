@@ -6,6 +6,9 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import android.content.Intent;
+import androidx.core.content.ContextCompat;
+
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -52,6 +55,57 @@ public class NuvoRuntimePlugin extends Plugin {
         } catch (RuntimeException error) {
             call.reject("Could not start the Android music core: " + error.getMessage());
         }
+    }
+
+    @Override
+    public void load() {
+        PlaybackService.setActionListener((action, positionMs) -> {
+            JSObject data = new JSObject();
+            data.put("action", action);
+            data.put("positionMs", positionMs);
+            notifyListeners("mediaAction", data);
+        });
+    }
+
+    @PluginMethod
+    public void setPlaybackActive(PluginCall call) {
+        boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
+        String title = call.getString("title", "Nuvo");
+        String artist = call.getString("artist", "");
+        String album = call.getString("album", "");
+        String artwork = call.getString("artwork", "");
+        boolean playing = Boolean.TRUE.equals(call.getBoolean("playing", true));
+        long positionMs = call.getLong("positionMs", 0L);
+        long durationMs = call.getLong("durationMs", 0L);
+        try {
+            if (active) {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && getActivity() != null
+                    && getContext().checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    getActivity().requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1001);
+                }
+                // Never restart an already-running service: Android 12+ throws
+                // ForegroundServiceStartNotAllowedException when startForegroundService
+                // is called from the background (e.g. on track change with screen off),
+                // which crashed the whole app. Update the notification in place instead.
+                if (!PlaybackService.updateIfRunning(title, artist, album, artwork, playing, positionMs, durationMs)) {
+                    Intent intent = new Intent(getContext(), PlaybackService.class);
+                    intent.putExtra(PlaybackService.EXTRA_TITLE, title);
+                    intent.putExtra(PlaybackService.EXTRA_ARTIST, artist);
+                    intent.putExtra(PlaybackService.EXTRA_ALBUM, album);
+                    intent.putExtra(PlaybackService.EXTRA_ARTWORK, artwork);
+                    intent.putExtra(PlaybackService.EXTRA_PLAYING, playing);
+                    intent.putExtra(PlaybackService.EXTRA_POSITION, positionMs);
+                    intent.putExtra(PlaybackService.EXTRA_DURATION, durationMs);
+                    ContextCompat.startForegroundService(getContext(), intent);
+                }
+            } else {
+                getContext().stopService(new Intent(getContext(), PlaybackService.class));
+            }
+        } catch (RuntimeException error) {
+            // Background start denied: playback continues without the service
+            // rather than crashing the app.
+        }
+        call.resolve();
     }
 
     private String coreToken() {
